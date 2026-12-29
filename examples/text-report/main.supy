@@ -1,0 +1,10 @@
+# String composition and UTF-8 byte-length demonstration.
+let title = "SUPY Language Report"
+let section = "Core Features"
+let line = title + " / " + section
+
+say(line)
+say("Title byte length:")
+say(len(title))
+say("Section byte length:")
+say(len(section))

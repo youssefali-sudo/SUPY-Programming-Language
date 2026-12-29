@@ -55,3 +55,39 @@ add_test(NAME supy_inventory_example COMMAND ${CMAKE_COMMAND}
     -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/inventory-check/main.supy
     -DWORK=${CMAKE_CURRENT_BINARY_DIR}/inventory-example-test
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example.cmake)
+
+add_test(NAME supy_grade_summary_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/grade-summary/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/grade-summary-test
+    "-DEXPECTED=Student: SUPY learner
+Score:
+76
+Result: PASS
+Keep learning
+"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+add_test(NAME supy_text_report_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/text-report/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/text-report-test
+    "-DEXPECTED=SUPY Language Report / Core Features
+Title byte length:
+20
+Section byte length:
+13
+"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+add_test(NAME supy_countdown_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/countdown/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/countdown-test
+    "-DEXPECTED=Countdown begins
+5
+4
+3
+2
+1
+Countdown complete
+"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)

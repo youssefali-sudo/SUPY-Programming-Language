@@ -1,0 +1,24 @@
+# Demonstrates typed values, comparisons, branches, and reusable functions.
+fn passing_mark() {
+    return 50
+}
+
+let student = "SUPY learner"
+let score = 76
+let threshold = passing_mark()
+
+say("Student: " + student)
+say("Score:")
+say(score)
+
+if score > threshold {
+    say("Result: PASS")
+} else {
+    say("Result: REVIEW")
+}
+
+if score == 100 {
+    say("Perfect score")
+} else {
+    say("Keep learning")
+}

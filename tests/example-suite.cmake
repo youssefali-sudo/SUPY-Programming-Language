@@ -1,0 +1,22 @@
+if(NOT EXISTS "${SOURCE}")
+  message(FATAL_ERROR "Example source does not exist: ${SOURCE}")
+endif()
+file(MAKE_DIRECTORY "${WORK}")
+set(local_source "${WORK}/main.supy")
+configure_file("${SOURCE}" "${local_source}" COPYONLY)
+set(bin "${WORK}/main.spb")
+execute_process(COMMAND "${SUPYC}" check "${local_source}"
+  RESULT_VARIABLE check_rc OUTPUT_VARIABLE check_out ERROR_VARIABLE check_err)
+if(NOT check_rc EQUAL 0)
+  message(FATAL_ERROR "Example semantic check failed: ${check_err}")
+endif()
+execute_process(COMMAND "${SUPYC}" build "${local_source}"
+  RESULT_VARIABLE build_rc OUTPUT_VARIABLE build_out ERROR_VARIABLE build_err)
+if(NOT build_rc EQUAL 0)
+  message(FATAL_ERROR "Example compilation failed: ${build_err}")
+endif()
+execute_process(COMMAND "${SUPYC}" run "${bin}"
+  RESULT_VARIABLE run_rc OUTPUT_VARIABLE actual ERROR_VARIABLE run_err)
+if(NOT run_rc EQUAL 0 OR NOT actual STREQUAL EXPECTED)
+  message(FATAL_ERROR "Example output mismatch. Got: [${actual}] ${run_err}")
+endif()

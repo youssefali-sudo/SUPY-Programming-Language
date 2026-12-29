@@ -113,6 +113,9 @@ The planned SQL integration will use parameterized queries and established datab
 - [2,000-file architecture plan](docs/ARCHITECTURE-2000.md) — subsystem boundaries, file-growth rules and delivery tracks.
 - [Type-system design](docs/TYPE-SYSTEM-DESIGN.md) — proposed types, inference and conversion rules.
 - [SQL integration design](docs/SQL-DESIGN.md) — parameterized queries, driver boundaries and database security requirements.
+- [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md) — compiler/runtime delivery tracks and explicit implementation status.
+- [Testing strategy](docs/TESTING-STRATEGY.md) — unit, integration, bytecode robustness and release-gate coverage.
+- [Executable examples](examples/README.md) — runnable programs for the implemented language subset.
 - [Bootstrap 0.3 specification](docs/LANGUAGE-0.1.md) — the exact syntax and binary format currently implemented.
 
 ## Two-phase roadmap
