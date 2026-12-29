@@ -26,7 +26,7 @@ int main() {
     assert(supy::token_kind_name(supy::TokenKind::Identifier) == "identifier");
 
     supy::SourceText lex_source(8, "lexer.supy",
-        "let value = -12; # comment\nsay(\"a\\n\\\"b\")\n");
+        "let value = -12; # comment\nsay(\"a\n\\\"b\")\n");
     supy::DiagnosticBag lex_diagnostics;
     const auto tokens = supy::Lexer(lex_source, lex_diagnostics).scan();
     assert(!lex_diagnostics.has_errors());
@@ -55,7 +55,7 @@ int main() {
     assert(program.statements[0].expression->inferred_type == supy::ValueType::String);
     assert(!parse_diagnostics.has_errors());
 
-    supy::SourceText typed_source(12, "typed.supy", "let total = 20 + 22\\nsay(total)\\n");
+    supy::SourceText typed_source(12, "typed.supy", "let total = 20 + 22\nsay(total)\n");
     supy::DiagnosticBag typed_diagnostics;
     const auto typed_tokens = supy::Lexer(typed_source, typed_diagnostics).scan();
     const auto typed_program = supy::Parser(typed_source, typed_tokens, typed_diagnostics).parse();
@@ -64,7 +64,7 @@ int main() {
     assert(typed_program.statements[0].expression->inferred_type == supy::ValueType::Integer);
     assert(typed_program.statements[0].expression->left->inferred_type == supy::ValueType::Integer);
 
-    supy::SourceText mixed_source(13, "mixed.supy", "say(1 + \"text\")\\n");
+    supy::SourceText mixed_source(13, "mixed.supy", "say(1 + \"text\")\n");
     supy::DiagnosticBag mixed_diagnostics;
     const auto mixed_tokens = supy::Lexer(mixed_source, mixed_diagnostics).scan();
     const auto mixed_program = supy::Parser(mixed_source, mixed_tokens, mixed_diagnostics).parse();
