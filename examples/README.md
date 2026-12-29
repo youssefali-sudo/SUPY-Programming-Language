@@ -1,14 +1,26 @@
-# SUPY Examples
+# SUPY examples
 
-These examples are executable demonstrations of the language subset currently implemented in the SUPY bootstrap compiler.
+These examples use only syntax implemented by the current bootstrap compiler. They are executable teaching material, not pseudocode.
 
-| Example | Demonstrates |
+| Example | Concepts |
 |---|---|
-| [Student Report](student-report/) | variables, arithmetic, output, conditionals, and string length |
-| [Inventory Check](inventory-check/) | variables, arithmetic, comparisons, conditionals, assignment, and bounded loops |
+| [inventory-check](inventory-check/main.supy) | Variables, arithmetic, conditions, loops |
+| [grade-summary](grade-summary/main.supy) | Functions, return values, comparisons, strings |
+| [text-report](text-report/main.supy) | String concatenation and `len()` |
+| [countdown](countdown/main.supy) | Mutable state and while loops |
 
-## Important
+## Run an example
 
-Examples are written against the current compiler capabilities, not proposed future syntax. Build the compiler using the root README instructions, then run each example's `main.supy` with `supyc check`, `supyc build`, and `supyc run`.
+From the repository root:
 
-The current bootstrap does not yet provide interactive input, collections, filesystem access, SQL, or function parameters.
+```sh
+cmake -S . -B build
+cmake --build build --config Release
+./build/supyc check examples/grade-summary/main.supy
+./build/supyc build examples/grade-summary/main.supy
+./build/supyc run examples/grade-summary/main.spb
+```
+
+On Windows, run the executable from the generated build configuration directory (commonly `build/Release/supyc.exe`).
+
+The compiler writes the `.spb` file next to the source file. Run examples from a writable checkout or copy them into a build directory first.
