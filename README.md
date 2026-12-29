@@ -1,52 +1,71 @@
 <!-- SUPY project README -->
 <div align="center">
   <img src="assets/supy-logo.svg" alt="SUPY Programming Language" width="100%">
-
-  <p><strong>A small, expressive language designed for approachable programming and native performance.</strong></p>
-
+  <p><strong>A compact, expressive programming language engineered in C++.</strong></p>
   <p>
-    <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/stargazers"><img src="https://img.shields.io/github/stars/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&logo=github&color=2563eb" alt="GitHub stars"></a>
-    <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/network/members"><img src="https://img.shields.io/github/forks/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&logo=git&color=0f766e" alt="GitHub forks"></a>
-    <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/issues"><img src="https://img.shields.io/github/issues/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&color=d97706" alt="GitHub issues"></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&color=7c3aed" alt="License"></a>
-    <img src="https://img.shields.io/badge/status-early%20development-orange?style=for-the-badge" alt="Early development">
-    <img src="https://img.shields.io/badge/core-C%2B%2B20-00599C?style=for-the-badge&logo=cplusplus" alt="C++20">
+    <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/stargazers"><img src="https://img.shields.io/github/stars/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&logo=github&color=2563eb" alt="Stars"></a>
+    <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/network/members"><img src="https://img.shields.io/github/forks/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&logo=git&color=0f766e" alt="Forks"></a>
+    <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/actions/workflows/ci.yml"><img src="https://github.com/youssefali-sudo/SUPY-Programming-Language/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&color=7c3aed" alt="Apache 2.0"></a>
+    <img src="https://img.shields.io/badge/status-bootstrap%200.1-orange?style=for-the-badge" alt="Bootstrap 0.1">
+    <img src="https://img.shields.io/badge/C%2B%2B-20-00599C?style=for-the-badge&logo=cplusplus" alt="C++20">
   </p>
-
-  <p><em>Simple syntax. Native performance. Open source.</em></p>
+  <p><em>Simple syntax. Native ambitions. Open source.</em></p>
 </div>
 
 ---
 
 ## What is SUPY?
 
-**SUPY** is an experimental general-purpose programming language project. Its goal is to make programming approachable without giving up the ability to build efficient native software.
+**SUPY** is an experimental general-purpose programming language implemented in C++20. Its long-term goal is to combine approachable syntax with efficient native software development, a documented binary format, and integrated data tooling.
 
-The project is being designed around:
-- **Readable syntax** inspired by the ergonomics of Python.
-- **Native compilation** with performance as a first-class goal.
-- **A dedicated binary format and virtual machine** for portable bytecode execution.
-- **A practical data layer** with SQL integration.
-- **A C++ implementation** of the compiler and runtime.
+The project is being developed in public. The current bootstrap is deliberately small; future architecture diagrams and examples are plans, not claims of completed functionality.
 
-> SUPY is in its initial setup stage. The architecture and examples below describe the intended design; they are not claims that every feature is implemented or production-ready yet.
+## Implemented now — Bootstrap 0.1
 
-## A first look at the syntax
+The repository currently contains the first executable compiler/VM slice:
 
-The following is a **proposed syntax sample** for the language:
+- C++20 command-line compiler named `supyc`.
+- Lexer and parser for a small statement-based syntax.
+- Variables, signed 64-bit integer literals, strings, concatenation, and output.
+- SUPY bytecode files using the `.spb` extension.
+- A bytecode reader that validates the signature, version, flags, opcode set, operand lengths, instruction count, file limits, trailing data, and HALT instruction.
+- A small stack-based virtual machine.
+- CMake build and a smoke test.
+- GitHub Actions CI configured for Linux, Windows, and macOS.
+
+### Try the current subset
+
+```supy
+let name = "SUPY"
+let answer = 42
+say("Hello from " + name)
+say(answer)
+```
+
+Build and run:
+
+```bash
+cmake -S . -B build
+cmake --build build --config Release
+./build/supyc build tests/hello.supy
+./build/supyc run tests/hello.spb
+```
+
+On Windows, the executable is typically under `build/Release/supyc.exe`.
+
+## Language design direction
+
+The following is a **future syntax proposal**, not supported by the bootstrap compiler yet:
 
 ```supy
 fn main():
-    let name = "SUPY"
     let numbers = [10, 20, 30]
-
     for number in numbers:
         say(number)
-
-    say("Welcome to " + name)
 ```
 
-A proposed data declaration:
+Future data-layer direction:
 
 ```supy
 table Students:
@@ -55,74 +74,59 @@ table Students:
     age: int
 ```
 
-And an explicit SQL escape hatch:
-
-```supy
-let active_students = sql """
-    SELECT name, age
-    FROM Students
-    WHERE age >= ?
-""" with (15,)
-```
-
-These examples are design sketches while the language specification is being developed.
+The planned SQL integration will use parameterized queries and established database engines. SQL execution is **not implemented** in the current bootstrap.
 
 ## Planned architecture
 
 <img src="assets/supy-architecture.svg" alt="SUPY planned compiler architecture" width="100%">
 
-### Core components
+| Component | Direction |
+|---|---|
+| Compiler front end | C++20 |
+| Bytecode and VM | SUPY-defined format and C++ runtime |
+| Native backend | LLVM integration under evaluation |
+| Type system and optimizer | Designed as independent compiler stages |
+| SQL/data layer | SQLite first, PostgreSQL later |
+| Standard library | Strings, collections, math, files, networking |
 
-| Component | Planned responsibility | Implementation direction |
-|---|---|---|
-| SUPYC | Lexer, parser, AST, type checking | C++20 |
-| Optimizer | Intermediate representation and optimization passes | C++20 |
-| SUPY Bytecode | Versioned, documented binary instruction format | Project-defined |
-| SUPY VM | Execute SUPY bytecode | C++20 |
-| Native backend | Produce platform-native machine code | LLVM integration under evaluation |
-| SUPY Data | SQL syntax and database connectivity | SQLite first, PostgreSQL later |
-| Standard library | Strings, collections, math, files, networking | Native SUPY modules |
+## Two-phase roadmap
 
-## Roadmap
+### Phase 1 — Language core
+- [x] First C++20 lexer/parser bootstrap
+- [x] First SUPY bytecode writer and reader
+- [x] First stack VM
+- [x] CMake smoke test and cross-platform CI workflow
+- [ ] Full grammar, functions, blocks, control flow, and diagnostics
+- [ ] Static type system and type inference
+- [ ] Memory model and ownership/safety design
+- [ ] Native backend and reproducible benchmarks
+- [ ] Fuzzing and independent security review
 
-- [ ] Publish the language design and syntax specification.
-- [ ] Implement the C++20 lexer and parser.
-- [ ] Build the AST and diagnostics system.
-- [ ] Implement variables, expressions, functions, conditions, and loops.
-- [ ] Define the SUPY bytecode specification.
-- [ ] Implement the first SUPY Virtual Machine.
-- [ ] Add a native compilation backend.
-- [ ] Add SQL integration and a first SQLite connector.
-- [ ] Build the package manager and developer tooling.
-- [ ] Publish reproducible benchmarks and release binaries.
+### Phase 2 — Ecosystem
+- [ ] Standard library and package manager
+- [ ] SQL integration and database connectors
+- [ ] HTTP/server and web framework
+- [ ] Editor tooling, formatter, language server, debugger
+- [ ] Build the official SUPY website using SUPY as capabilities mature
+- [ ] Stable release process and binary distribution
 
-## Build status
+## Security status
 
-There is no released compiler or runtime yet. Build instructions will be added after the first working C++ implementation and automated tests are committed.
+SUPY is experimental and **not suitable for untrusted programs or production workloads**. The bootstrap VM has no filesystem, process, network, native FFI, package-installation, or SQL capabilities. It is not a sandbox. Input bounds and bytecode validation reduce some risks but do not prove the absence of vulnerabilities.
+
+See [SECURITY.md](SECURITY.md) for reporting and scope. Security testing, fuzzing, resource limits, and external review are required before stable release.
 
 ## Contributing
 
-SUPY is intended to be an open-source, community-driven project. Early contributions will focus on language design, compiler architecture, documentation, tests, and examples.
-
-1. Open an issue to discuss a substantial change.
-2. Keep proposals small and focused.
-3. Include tests and documentation with implementation changes.
-4. Be respectful and constructive in discussions.
+Issues and focused pull requests are welcome. Please include tests and documentation for behavior changes. For security vulnerabilities, follow the private reporting guidance in [SECURITY.md](SECURITY.md).
 
 ## License
 
-SUPY is distributed under the **Apache License 2.0**. See [LICENSE](LICENSE).
-
-## Project links
-
-- [Source code](https://github.com/youssefali-sudo/SUPY-Programming-Language)
-- [Issues and ideas](https://github.com/youssefali-sudo/SUPY-Programming-Language/issues)
-- [Discussions](https://github.com/youssefali-sudo/SUPY-Programming-Language/discussions)
+Apache License 2.0 — see [LICENSE](LICENSE).
 
 ---
 
 <div align="center">
-  <strong>SUPY — Make powerful programming feel simple.</strong>
-  <br>
+  <strong>SUPY — Make powerful programming feel simple.</strong><br>
   <sub>Designed in the open. Built step by step.</sub>
 </div>
