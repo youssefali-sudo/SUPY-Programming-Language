@@ -1,0 +1,30 @@
+# SUPY Student Report
+# A small end-to-end example using only the currently implemented language subset.
+
+let student = "SUPY Student"
+let mathematics = 85
+let physics = 78
+let chemistry = 92
+
+let total = mathematics + physics + chemistry
+
+say("=== SUPY STUDENT REPORT ===")
+say("Student:")
+say(student)
+say("Mathematics:")
+say(mathematics)
+say("Physics:")
+say(physics)
+say("Chemistry:")
+say(chemistry)
+say("Total:")
+say(total)
+
+if total > 150 {
+    say("Result: PASS")
+} else {
+    say("Result: NEEDS IMPROVEMENT")
+}
+
+say("Name length:")
+say(len(student))
