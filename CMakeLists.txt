@@ -16,6 +16,7 @@ add_library(supy_foundation STATIC
 target_include_directories(supy_foundation PUBLIC include)
 
 add_executable(supyc src/main.cpp)
+target_link_libraries(supyc PRIVATE supy_foundation)
 if(MSVC)
     target_compile_options(supyc PRIVATE /W4 /permissive-)
     target_compile_options(supy_foundation PRIVATE /W4 /permissive-)
