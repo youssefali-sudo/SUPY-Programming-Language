@@ -1,0 +1,10 @@
+# A bounded loop with mutable integer state.
+let counter = 5
+say("Countdown begins")
+
+while counter > 0 {
+    say(counter)
+    counter = counter + -1
+}
+
+say("Countdown complete")
