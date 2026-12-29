@@ -23,12 +23,12 @@ enum class Kind { Id, Num, Str, Eq, Lp, Rp, Plus, Newline, End };
 struct Token { Kind kind; std::string text; std::size_t line; };
 class Error:public std::runtime_error{public:using std::runtime_error::runtime_error;};
 
-class Lexer {
+class BootstrapLexer {
  std::string_view s_; std::size_t p_=0,line_=1;
  char peek(std::size_t n=0)const{return p_+n<s_.size()?s_[p_+n]:'\0';}
  char take(){char c=peek();if(c){++p_;if(c=='\n')++line_;}return c;}
 public:
- explicit Lexer(std::string_view s):s_(s){}
+ explicit BootstrapLexer(std::string_view s):s_(s){}
  std::vector<Token> scan(){
   std::vector<Token> out;
   while(p_<s_.size()){
@@ -64,7 +64,34 @@ public:
 enum class Op:std::uint8_t{PushString=1,PushInt=2,Load=3,Store=4,Concat=5,Print=6,Halt=255};
 struct Instruction{Op op;std::string text;std::int64_t number=0;};
 
-class Parser{
+void compile_expression(const Expression& expression, std::vector<Instruction>& code) {
+ switch (expression.kind) {
+  case Expression::Kind::String: code.push_back({Op::PushString, expression.string_value}); return;
+  case Expression::Kind::Integer: code.push_back({Op::PushInt, {}, expression.integer_value}); return;
+  case Expression::Kind::Name: code.push_back({Op::Load, expression.string_value}); return;
+  case Expression::Kind::Add:
+   if (!expression.left || !expression.right) throw Error("incomplete addition expression");
+   compile_expression(*expression.left, code);
+   compile_expression(*expression.right, code);
+   code.push_back({Op::Concat, {}});
+   return;
+ }
+ throw Error("unsupported expression kind");
+}
+std::vector<Instruction> compile_program(const Program& program) {
+ std::vector<Instruction> code;
+ for (const auto& statement : program.statements) {
+  if (!statement.expression) throw Error("statement has no expression");
+  compile_expression(*statement.expression, code);
+  code.push_back({statement.kind == Statement::Kind::Let ? Op::Store : Op::Print,
+                  statement.kind == Statement::Kind::Let ? statement.name : std::string{}});
+  if (code.size() >= kMaxInstructions) throw Error("too many instructions");
+ }
+ code.push_back({Op::Halt, {}});
+ return code;
+}
+
+class BootstrapParser{
  const std::vector<Token>& t_;std::size_t p_=0;
  const Token& cur()const{return t_.at(p_);}
  bool is(Kind k)const{return cur().kind==k;}
@@ -80,7 +107,7 @@ class Parser{
  }
  void expr(std::vector<Instruction>&c){atom(c);while(is(Kind::Plus)){take();atom(c);c.push_back({Op::Concat,{}});}}
 public:
- explicit Parser(const std::vector<Token>&t):t_(t){}
+ explicit BootstrapParser(const std::vector<Token>&t):t_(t){}
  std::vector<Instruction> parse(){
   std::vector<Instruction> c;while(is(Kind::Newline))take();
   while(!is(Kind::End)){
@@ -160,7 +187,27 @@ int main(int argc,char**argv){
    std::cout<<"SUPY check passed ("<<program.statements.size()<<" statements)\n";
    return 0;
   }
-  if(cmd=="build"){if(p.extension()!=".supy")throw supy::Error("source file must use .supy extension");auto src=supy::read_source(p);auto code=supy::Parser(supy::Lexer(src).scan()).parse();auto bytes=supy::encode(code);auto out=p;out.replace_extension(".spb");supy::write_binary(out,bytes);std::cout<<"Built "<<out.string()<<" ("<<bytes.size()<<" bytes)\n";return 0;}
+  if(cmd=="build"){
+   if(p.extension()!=".supy")throw supy::Error("source file must use .supy extension");
+   auto src=supy::read_source(p);
+   supy::SourceText source(1,p.string(),std::move(src));
+   supy::DiagnosticBag diagnostics;
+   auto tokens=supy::Lexer(source,diagnostics).scan();
+   auto program=supy::Parser(source,tokens,diagnostics).parse();
+   supy::SemanticAnalyzer(diagnostics).analyze(program);
+   for(const auto& d:diagnostics.all()){
+    const auto loc=source.locate(d.span.begin);
+    const char* level=d.severity==supy::DiagnosticSeverity::Error?"error":"warning";
+    std::cerr<<source.name()<<":"<<loc.line<<":"<<loc.column<<": "<<level<<"["<<d.code<<"]: "<<d.message<<'\\n';
+   }
+   if(diagnostics.has_errors())return 1;
+   auto code=supy::compile_program(program);
+   auto bytes=supy::encode(code);
+   auto out=p;out.replace_extension(".spb");
+   supy::write_binary(out,bytes);
+   std::cout<<"Built "<<out.string()<<" ("<<bytes.size()<<" bytes)\\n";
+   return 0;
+  }
   if(cmd=="run"){if(p.extension()!=".spb")throw supy::Error("bytecode file must use .spb extension");std::ifstream f(p,std::ios::binary);if(!f)throw supy::Error("cannot open binary");f.seekg(0,std::ios::end);auto n=f.tellg();if(n<0||static_cast<std::uint64_t>(n)>supy::kMaxFileBytes)throw supy::Error("binary exceeds size limit");std::vector<std::uint8_t>b(static_cast<std::size_t>(n));f.seekg(0);if(!b.empty()&&!f.read(reinterpret_cast<char*>(b.data()),static_cast<std::streamsize>(b.size())))throw supy::Error("binary read failed");supy::execute(supy::decode(b));return 0;}
   std::cerr<<"unknown command\n";return 2;
  }catch(const std::exception&e){std::cerr<<"SUPY error: "<<e.what()<<'\n';return 1;}
