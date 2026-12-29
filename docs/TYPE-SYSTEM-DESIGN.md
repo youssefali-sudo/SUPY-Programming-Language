@@ -1,8 +1,19 @@
 # SUPY Type System Design
 
- > Status: partial implementation. The modular frontend infers `str`-like and signed `i64` values for literals and variables, checks `+` operand compatibility, and reports mixed-type addition. This is not yet the complete type system described below.
+> Status: partial implementation. The modular frontend infers `str`-like and signed `i64` values for literals and variables, checks `+` operand compatibility, and reports mixed-type addition. This is not yet the complete type system described below.
 
-## Implemented subset (SUPY 0.1 modular frontend)\n\n- String literals infer `String`; signed 64-bit integer literals infer `Integer`.\n- `let` declarations inherit the initializer type.\n- Name references resolve to the declared variable type.\n- `String + String` emits string concatenation; `Integer + Integer` emits checked signed 64-bit addition.\n- Mixed-type `+` is rejected with diagnostic `E3003`.\n- Runtime integer overflow is rejected by the VM.\n\nThe implementation currently has no user-written type annotations, functions, scopes, generics, records, collections, floating-point values, or conversion operators.\n\n## Goals
+## Implemented subset (SUPY 0.1 modular frontend)
+
+- String literals infer `String`; signed 64-bit integer literals infer `Integer`.
+- `let` declarations inherit the initializer type.
+- Name references resolve to the declared variable type.
+- `String + String` emits string concatenation; `Integer + Integer` emits checked signed 64-bit addition.
+- Mixed-type `+` is rejected with diagnostic `E3003`.
+- Runtime integer overflow is rejected by the VM.
+
+The implementation currently has no user-written type annotations, functions, scopes, generics, records, collections, floating-point values, or conversion operators.
+
+## Goals
 
 - Catch invalid programs before execution.
 - Keep common declarations concise while making public APIs explicit.
