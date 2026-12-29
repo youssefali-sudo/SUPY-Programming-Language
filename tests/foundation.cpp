@@ -52,7 +52,7 @@ int main() {
     supy::SemanticAnalyzer(parse_diagnostics).analyze(program);
     assert(!parse_diagnostics.has_errors());
 
-    supy::SourceText invalid_semantic_source(11, "names.supy", "say(missing)\\nlet x = 1\\nlet x = 2\\n");
+    supy::SourceText invalid_semantic_source(11, "names.supy", "say(missing)\nlet x = 1\nlet x = 2\n");
     supy::DiagnosticBag semantic_diagnostics;
     const auto semantic_tokens = supy::Lexer(invalid_semantic_source, semantic_diagnostics).scan();
     const auto invalid_program = supy::Parser(invalid_semantic_source, semantic_tokens, semantic_diagnostics).parse();
