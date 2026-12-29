@@ -14,3 +14,10 @@ endif()
 if(NOT ro STREQUAL "Hello from SUPY!\n42\n")
   message(FATAL_ERROR "Unexpected output: [${ro}]")
 endif()
+
+# Invalid magic must be rejected instead of being interpreted as instructions.
+file(WRITE "${WORK}/invalid.spb" "NOPE")
+execute_process(COMMAND "${SUPYC}" run "${WORK}/invalid.spb" RESULT_VARIABLE bad_rc OUTPUT_QUIET ERROR_QUIET)
+if(bad_rc EQUAL 0)
+  message(FATAL_ERROR "VM accepted an invalid bytecode signature")
+endif()
