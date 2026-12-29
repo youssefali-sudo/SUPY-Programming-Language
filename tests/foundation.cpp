@@ -3,6 +3,7 @@
 #include "supy/lexer/token.hpp"
 #include "supy/source/source_text.hpp"
 #include "supy/syntax/parser.hpp"
+#include "supy/semantic/analyzer.hpp"
 #include <cassert>
 #include <stdexcept>
 
@@ -48,5 +49,14 @@ int main() {
     assert(program.statements.size() == 2);
     assert(program.statements[0].kind == supy::Statement::Kind::Let);
     assert(program.statements[1].expression->kind == supy::Expression::Kind::Add);
+    supy::SemanticAnalyzer(parse_diagnostics).analyze(program);
+    assert(!parse_diagnostics.has_errors());
+
+    supy::SourceText invalid_semantic_source(11, "names.supy", "say(missing)\\nlet x = 1\\nlet x = 2\\n");
+    supy::DiagnosticBag semantic_diagnostics;
+    const auto semantic_tokens = supy::Lexer(invalid_semantic_source, semantic_diagnostics).scan();
+    const auto invalid_program = supy::Parser(invalid_semantic_source, semantic_tokens, semantic_diagnostics).parse();
+    supy::SemanticAnalyzer(semantic_diagnostics).analyze(invalid_program);
+    assert(semantic_diagnostics.has_errors());
     return 0;
 }
