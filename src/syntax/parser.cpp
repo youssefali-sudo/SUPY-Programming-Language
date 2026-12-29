@@ -1,5 +1,6 @@
 #include "supy/syntax/parser.hpp"
 #include <charconv>
+#include <functional>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -29,7 +30,8 @@ Program Parser::parse() {
         while (kind(position_) == TokenKind::Newline) advance();
     };
 
-    const auto parse_atom = [&]() -> std::unique_ptr<Expression> {
+    std::function<std::unique_ptr<Expression>()> parse_atom;
+    parse_atom = [&]() -> std::unique_ptr<Expression> {
         const auto current = position_;
         const auto token_kind = kind(current);
         if (token_kind == TokenKind::String) {
@@ -69,6 +71,22 @@ Program Parser::parse() {
             return node;
         }
         if (token_kind == TokenKind::Identifier) {
+            if (text(current) == "len" && kind(current + 1) == TokenKind::LeftParen) {
+                advance();
+                advance();
+                auto argument = parse_atom();
+                if (kind(position_) != TokenKind::RightParen) {
+                    report("E2009", "expected ')' after len argument", span(position_));
+                } else {
+                    advance();
+                }
+                auto node = std::make_unique<Expression>();
+                node->kind = Expression::Kind::Length;
+                node->span = {source_.id(), span(current).begin,
+                              position_ > current ? span(position_ - 1).end : span(current).end};
+                node->left = std::move(argument);
+                return node;
+            }
             auto node = std::make_unique<Expression>();
             node->kind = Expression::Kind::Name;
             node->span = span(current);
