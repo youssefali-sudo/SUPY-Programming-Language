@@ -189,3 +189,9 @@ execute_process(COMMAND "${SUPYC}" run "${WORK}/forward-functions.spb" RESULT_VA
 if(NOT forward_run EQUAL 0 OR NOT forward_output STREQUAL "10\n")
   message(FATAL_ERROR "Forward function call failed: [${forward_output}] ${forward_run_error}")
 endif()
+
+file(WRITE "${WORK}/function-partial-return.supy" "fn incomplete() {\n if true {\n  return 1\n }\n}\n")
+execute_process(COMMAND "${SUPYC}" check "${WORK}/function-partial-return.supy" RESULT_VARIABLE partial_return OUTPUT_QUIET ERROR_QUIET)
+if(partial_return EQUAL 0)
+  message(FATAL_ERROR "SUPYC accepted a function that does not return on every path")
+endif()
