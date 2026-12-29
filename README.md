@@ -89,6 +89,13 @@ The planned SQL integration will use parameterized queries and established datab
 | SQL/data layer | SQLite first, PostgreSQL later |
 | Standard library | Strings, collections, math, files, networking |
 
+## Engineering specifications
+
+- [2,000-file architecture plan](docs/ARCHITECTURE-2000.md) — subsystem boundaries, file-growth rules and delivery tracks.
+- [Type-system design](docs/TYPE-SYSTEM-DESIGN.md) — proposed types, inference and conversion rules.
+- [SQL integration design](docs/SQL-DESIGN.md) — parameterized queries, driver boundaries and database security requirements.
+- [Bootstrap 0.1 specification](docs/LANGUAGE-0.1.md) — the exact syntax and binary format currently implemented.
+
 ## Two-phase roadmap
 
 ### Phase 1 — Language core
