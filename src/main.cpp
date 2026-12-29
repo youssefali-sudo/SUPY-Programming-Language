@@ -19,48 +19,6 @@ namespace supy {
 constexpr std::uint16_t kVersion=1;
 constexpr std::uint32_t kMaxFileBytes=64U*1024U*1024U, kMaxStringBytes=16U*1024U*1024U, kMaxInstructions=1U*1024U*1024U;
 constexpr std::size_t kMaxSourceBytes=8U*1024U*1024U;
-enum class Kind { Id, Num, Str, Eq, Lp, Rp, Plus, Newline, End };
-struct Token { Kind kind; std::string text; std::size_t line; };
-class Error:public std::runtime_error{public:using std::runtime_error::runtime_error;};
-
-class BootstrapLexer {
- std::string_view s_; std::size_t p_=0,line_=1;
- char peek(std::size_t n=0)const{return p_+n<s_.size()?s_[p_+n]:'\0';}
- char take(){char c=peek();if(c){++p_;if(c=='\n')++line_;}return c;}
-public:
- explicit BootstrapLexer(std::string_view s):s_(s){}
- std::vector<Token> scan(){
-  std::vector<Token> out;
-  while(p_<s_.size()){
-   char c=peek(); if(c==' '||c=='\t'||c=='\r'){take();continue;}
-   if(c=='#'){while(peek()&&peek()!='\n')take();continue;}
-   auto ln=line_;
-   if(c=='\n'||c==';'){take();out.push_back({Kind::Newline,"",ln});continue;}
-   if(c=='='||c=='('||c==')'||c=='+'){take();out.push_back({c=='='?Kind::Eq:c=='('?Kind::Lp:c==')'?Kind::Rp:Kind::Plus,std::string(1,c),ln});continue;}
-   if(c=='"'){
-    take();std::string v;
-    while(peek()&&peek()!='"'){
-     char x=take();if(x=='\n')throw Error("line "+std::to_string(ln)+": newline in string");
-     if(x=='\\'){char e=take();switch(e){case 'n':v+='\n';break;case 't':v+='\t';break;case 'r':v+='\r';break;case '\\':v+='\\';break;case '"':v+='"';break;default:throw Error("unsupported string escape");}}
-     else v+=x;
-     if(v.size()>kMaxStringBytes)throw Error("string literal too large");
-    }
-    if(peek()!='"')throw Error("line "+std::to_string(ln)+": unterminated string");
-    take();out.push_back({Kind::Str,std::move(v),ln});continue;
-   }
-   if((c>='0'&&c<='9')||(c=='-'&&peek(1)>='0'&&peek(1)<='9')){
-    std::string n;if(c=='-')n+=take();while(peek()>='0'&&peek()<='9')n+=take();out.push_back({Kind::Num,std::move(n),ln});continue;
-   }
-   if((c>='a'&&c<='z')||(c>='A'&&c<='Z')||c=='_'){
-    std::string id;while((peek()>='a'&&peek()<='z')||(peek()>='A'&&peek()<='Z')||(peek()>='0'&&peek()<='9')||peek()=='_')id+=take();
-    out.push_back({Kind::Id,std::move(id),ln});continue;
-   }
-   throw Error("line "+std::to_string(ln)+": unexpected character");
-  }
-  out.push_back({Kind::End,"",line_});return out;
- }
-};
-
 enum class Op:std::uint8_t{PushString=1,PushInt=2,Load=3,Store=4,Concat=5,Print=6,Halt=255};
 struct Instruction{Op op;std::string text;std::int64_t number=0;};
 
@@ -90,36 +48,6 @@ std::vector<Instruction> compile_program(const Program& program) {
  code.push_back({Op::Halt, {}});
  return code;
 }
-
-class BootstrapParser{
- const std::vector<Token>& t_;std::size_t p_=0;
- const Token& cur()const{return t_.at(p_);}
- bool is(Kind k)const{return cur().kind==k;}
- bool word(std::string_view w)const{return is(Kind::Id)&&cur().text==w;}
- Token take(){return t_.at(p_++);}
- void need(Kind k,const char*m){if(!is(k))throw Error("line "+std::to_string(cur().line)+": "+m);take();}
- void endline(){if(!is(Kind::Newline)&&!is(Kind::End))throw Error("line "+std::to_string(cur().line)+": expected end of statement");while(is(Kind::Newline))take();}
- void atom(std::vector<Instruction>&c){
-  if(is(Kind::Str)){c.push_back({Op::PushString,take().text});return;}
-  if(is(Kind::Num)){auto x=take();std::size_t used=0;long long n=0;try{n=std::stoll(x.text,&used);}catch(...){throw Error("line "+std::to_string(x.line)+": integer out of range");}if(used!=x.text.size())throw Error("invalid integer");c.push_back({Op::PushInt,{},static_cast<std::int64_t>(n)});return;}
-  if(is(Kind::Id)){c.push_back({Op::Load,take().text});return;}
-  throw Error("line "+std::to_string(cur().line)+": expected a value");
- }
- void expr(std::vector<Instruction>&c){atom(c);while(is(Kind::Plus)){take();atom(c);c.push_back({Op::Concat,{}});}}
-public:
- explicit BootstrapParser(const std::vector<Token>&t):t_(t){}
- std::vector<Instruction> parse(){
-  std::vector<Instruction> c;while(is(Kind::Newline))take();
-  while(!is(Kind::End)){
-   if(is(Kind::Newline)){take();continue;}
-   if(word("let")){take();if(!is(Kind::Id))throw Error("expected variable name");auto name=take().text;need(Kind::Eq,"expected '='");expr(c);c.push_back({Op::Store,std::move(name)});endline();}
-   else if(word("say")||word("print")){take();need(Kind::Lp,"expected '('");expr(c);need(Kind::Rp,"expected ')'");c.push_back({Op::Print,{}});endline();}
-   else throw Error("line "+std::to_string(cur().line)+": expected let or say(expression)");
-   if(c.size()>kMaxInstructions)throw Error("too many instructions");
-  }
-  c.push_back({Op::Halt,{}});return c;
- }
-};
 
 void u16(std::vector<std::uint8_t>&b,std::uint16_t v){b.push_back(static_cast<std::uint8_t>(v));b.push_back(static_cast<std::uint8_t>(v>>8));}
 void u32(std::vector<std::uint8_t>&b,std::uint32_t v){for(int i=0;i<4;i++)b.push_back(static_cast<std::uint8_t>(v>>(i*8)));}
