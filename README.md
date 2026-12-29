@@ -111,7 +111,8 @@ The planned SQL integration will use parameterized queries and established datab
 - [x] First SUPY bytecode writer and reader
 - [x] First stack VM
 - [x] CMake smoke test and cross-platform CI workflow
-- [x] Initial brace-delimited if/else control flow and boolean expressions\n- [ ] Loops, functions, and full grammar
+- [x] Initial brace-delimited if/else control flow and boolean expressions
+- [ ] Loops, functions, and full grammar
 - [x] Initial modular parser-to-bytecode pipeline for the implemented language subset
 - [x] First typed standard-library intrinsic: `len(string)` (returns UTF-8 byte length)
 - [ ] Static type system and type inference
