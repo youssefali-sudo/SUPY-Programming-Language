@@ -31,7 +31,9 @@ The repository currently contains the first executable compiler/VM slice:
 - SUPY bytecode files using the `.spb` extension.
 - A bytecode reader that validates the signature, version, flags, opcode set, operand lengths, instruction count, file limits, trailing data, and HALT instruction.
 - A small stack-based virtual machine.
-- CMake build and a smoke test.
+- CMake build and smoke/foundation tests.
+- A modular frontend foundation: source spans, diagnostics, span-based tokens, Lexer, AST, Parser, and semantic checks for undeclared/duplicate variables.
+- An experimental `supyc check file.supy` command for frontend diagnostics; `build`/`run` still use the bootstrap compiler path.
 - GitHub Actions CI configured for Linux, Windows, and macOS.
 
 ### Try the current subset
@@ -48,6 +50,7 @@ Build and run:
 ```bash
 cmake -S . -B build
 cmake --build build --config Release
+./build/supyc check tests/hello.supy
 ./build/supyc build tests/hello.supy
 ./build/supyc run tests/hello.spb
 ```
@@ -103,7 +106,8 @@ The planned SQL integration will use parameterized queries and established datab
 - [x] First SUPY bytecode writer and reader
 - [x] First stack VM
 - [x] CMake smoke test and cross-platform CI workflow
-- [ ] Full grammar, functions, blocks, control flow, and diagnostics
+- [ ] Full grammar, functions, blocks, and control flow
+- [ ] Complete parser-to-bytecode pipeline (the new modular frontend is currently exposed through `check`)
 - [ ] Static type system and type inference
 - [ ] Memory model and ownership/safety design
 - [ ] Native backend and reproducible benchmarks
