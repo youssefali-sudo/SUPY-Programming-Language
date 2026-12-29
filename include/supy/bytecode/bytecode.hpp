@@ -11,7 +11,7 @@ inline constexpr std::uint32_t kMaxInstructions = 1U * 1024U * 1024U;
 
 enum class Op : std::uint8_t {
     PushString = 1, PushInt = 2, Load = 3, Store = 4,
-    Concat = 5, Print = 6, AddInt = 7, Halt = 255
+    Concat = 5, Print = 6, AddInt = 7, StringLength = 8, Halt = 255
 };
 
 struct Instruction {
