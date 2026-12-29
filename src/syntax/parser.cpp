@@ -74,18 +74,23 @@ Program Parser::parse() {
     std::function<bool(Statement&)> parse_statement;
     parse_statement = [&](Statement& s) -> bool {
         const auto begin=position_;
-        if(kind(position_)==TokenKind::Identifier && text(position_)=="if") {
-            advance(); s.kind=Statement::Kind::If; s.expression=expression();
+        if(kind(position_)==TokenKind::Identifier && (text(position_)=="if" || text(position_)=="while")) {
+            const bool is_while=text(position_)=="while";
+            advance(); s.kind=is_while?Statement::Kind::While:Statement::Kind::If;
+            s.expression=expression();
             skip_newlines();
-            if(kind(position_)!=TokenKind::LeftBrace) report("E2010","expected '{' after if condition",span(position_));
+            if(kind(position_)!=TokenKind::LeftBrace) report("E2010","expected '{' after control-flow condition",span(position_));
             else advance();
-            s.then_body=parse_block(true);
-            skip_newlines();
-            if(kind(position_)==TokenKind::Identifier && text(position_)=="else") {
-                advance(); skip_newlines();
-                if(kind(position_)!=TokenKind::LeftBrace) report("E2011","expected '{' after else",span(position_));
-                else advance();
-                s.else_body=parse_block(true);
+            auto body=parse_block(true);
+            if(is_while) s.while_body=std::move(body); else s.then_body=std::move(body);
+            if(!is_while) {
+                skip_newlines();
+                if(kind(position_)==TokenKind::Identifier && text(position_)=="else") {
+                    advance(); skip_newlines();
+                    if(kind(position_)!=TokenKind::LeftBrace) report("E2011","expected '{' after else",span(position_));
+                    else advance();
+                    s.else_body=parse_block(true);
+                }
             }
             const auto end=position_>begin?span(position_-1).end:span(begin).end;
             s.span={source_.id(),span(begin).begin,end}; return s.expression!=nullptr;
@@ -98,7 +103,7 @@ Program Parser::parse() {
         } else if(kind(position_)==TokenKind::Identifier && (text(position_)=="say" || text(position_)=="print")) {
             advance(); s.kind=Statement::Kind::Say;
             if(kind(position_)!=TokenKind::LeftParen) report("E2005","expected '(' after say",span(position_)); else advance();
-        } else { report("E2006","expected let, say(expression), or if",span(position_)); return false; }
+        } else { report("E2006","expected let, say(expression), if, or while",span(position_)); return false; }
         s.expression=expression();
         if(s.kind==Statement::Kind::Say) { if(kind(position_)!=TokenKind::RightParen) report("E2007","expected ')' after expression",span(position_)); else advance(); }
         if(kind(position_)!=TokenKind::Newline && kind(position_)!=TokenKind::RightBrace && kind(position_)!=TokenKind::EndOfFile) {
