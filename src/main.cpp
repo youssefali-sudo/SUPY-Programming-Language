@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 #include <variant>
+#include <utility>
 #include <vector>
 #include <unordered_map>
 #include "supy/lexer/lexer.hpp"
