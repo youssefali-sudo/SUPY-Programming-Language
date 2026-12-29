@@ -1,17 +1,36 @@
 cmake_minimum_required(VERSION 3.20)
 project(SUPY VERSION 0.1.0 LANGUAGES CXX)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(supy_foundation STATIC
+    src/core/diagnostic.cpp
+    src/source/source_text.cpp
+    src/lexer/token.cpp
+    src/lexer/lexer.cpp
+    src/syntax/parser.cpp
+    src/semantic/analyzer.cpp
+)
+target_include_directories(supy_foundation PUBLIC include)
+
 add_executable(supyc src/main.cpp)
+target_link_libraries(supyc PRIVATE supy_foundation)
 if(MSVC)
-  target_compile_options(supyc PRIVATE /W4 /permissive-)
+    target_compile_options(supyc PRIVATE /W4 /permissive-)
+    target_compile_options(supy_foundation PRIVATE /W4 /permissive-)
 else()
-  target_compile_options(supyc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(supyc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(supy_foundation PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
+
 enable_testing()
+add_executable(supy_foundation_tests tests/foundation.cpp)
+target_link_libraries(supy_foundation_tests PRIVATE supy_foundation)
+add_test(NAME supy_foundation_tests COMMAND supy_foundation_tests)
 add_test(NAME supy_smoke COMMAND ${CMAKE_COMMAND}
-  -DSUPYC=$<TARGET_FILE:supyc>
-  -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/hello.supy
-  -DWORK=${CMAKE_CURRENT_BINARY_DIR}
-  -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke.cmake)
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/hello.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke.cmake)
