@@ -11,6 +11,11 @@ let name = "SUPY"
 let score = 42
 say("Hello from " + name)
 say(len(name))
+say(answer())
+
+fn answer() {
+    return 42
+}
 
 if score > 40 {
     say(true)
@@ -25,6 +30,8 @@ Supported statements:
 - `if condition { ... }` with optional `else { ... }`; nested blocks are supported.
 - `while condition { ... }`; the body repeats while the boolean condition is true.
 - `name = expression` updates a previously declared variable without changing its type.
+- `fn name() { ... }` declares a top-level zero-argument function.
+- `return expression` returns one value from a function; calls use `name()` inside expressions.
 
 Supported values and expressions:
 - UTF-8 strings with escapes `\\`, `\"`, `\n`, `\r`, and `\t`.
@@ -45,4 +52,4 @@ The VM validates the signature, version, flags, opcode set, operand lengths, ins
 
 ## Not implemented yet
 
-Functions, static type declarations, SQL, native compilation, imports, concurrency, filesystem/process/network APIs, and sandboxing are not part of this bootstrap.
+Function parameters, closures, static type declarations, SQL, native compilation, imports, concurrency, filesystem/process/network APIs, and sandboxing are not part of this bootstrap.
