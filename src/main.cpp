@@ -12,6 +12,7 @@
 #include <vector>
 #include <unordered_map>
 #include "supy/bytecode/bytecode.hpp"
+#include "supy/compiler/bytecode_generator.hpp"
 #include "supy/core/error.hpp"
 #include "supy/lexer/lexer.hpp"
 #include "supy/vm/vm.hpp"
@@ -21,33 +22,6 @@
 namespace fs = std::filesystem;
 namespace supy {
 constexpr std::size_t kMaxSourceBytes=8U*1024U*1024U;
-
-void compile_expression(const Expression& expression, std::vector<Instruction>& code) {
- switch (expression.kind) {
-  case Expression::Kind::String: code.push_back({Op::PushString, expression.string_value}); return;
-  case Expression::Kind::Integer: code.push_back({Op::PushInt, {}, expression.integer_value}); return;
-  case Expression::Kind::Name: code.push_back({Op::Load, expression.string_value}); return;
-  case Expression::Kind::Add:
-   if (!expression.left || !expression.right) throw Error("incomplete addition expression");
-   compile_expression(*expression.left, code);
-   compile_expression(*expression.right, code);
-   code.push_back({expression.inferred_type == ValueType::Integer ? Op::AddInt : Op::Concat, {}});
-   return;
- }
- throw Error("unsupported expression kind");
-}
-std::vector<Instruction> compile_program(const Program& program) {
- std::vector<Instruction> code;
- for (const auto& statement : program.statements) {
-  if (!statement.expression) throw Error("statement has no expression");
-  compile_expression(*statement.expression, code);
-  code.push_back({statement.kind == Statement::Kind::Let ? Op::Store : Op::Print,
-                  statement.kind == Statement::Kind::Let ? statement.name : std::string{}});
-  if (code.size() >= kMaxInstructions) throw Error("too many instructions");
- }
- code.push_back({Op::Halt, {}});
- return code;
-}
 
 std::string read_source(const fs::path&p){std::ifstream f(p,std::ios::binary);if(!f)throw Error("cannot open source file");f.seekg(0,std::ios::end);auto n=f.tellg();if(n<0||static_cast<std::uint64_t>(n)>kMaxSourceBytes)throw Error("source exceeds size limit");std::string s(static_cast<std::size_t>(n),'\0');f.seekg(0);if(!s.empty()&&!f.read(s.data(),static_cast<std::streamsize>(s.size())))throw Error("source read failed");return s;}
 void write_binary(const fs::path&p,const std::vector<std::uint8_t>&b){auto tmp=p;tmp+=".tmp";{std::ofstream f(tmp,std::ios::binary|std::ios::trunc);if(!f)throw Error("cannot create output");f.write(reinterpret_cast<const char*>(b.data()),static_cast<std::streamsize>(b.size()));f.flush();if(!f)throw Error("binary write failed");}std::error_code ec;fs::rename(tmp,p,ec);if(ec){fs::remove(tmp);throw Error("atomic output rename failed: "+ec.message());}}
