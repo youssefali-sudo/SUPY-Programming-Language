@@ -18,6 +18,12 @@ std::string show(const Value& v){
 }
 void execute(const std::vector<Instruction>& code){
  std::vector<Value> stack;std::unordered_map<std::string,Value> vars;
+ std::unordered_map<std::string,std::size_t> functions;
+ for(std::size_t i=0;i<code.size();++i)if(code[i].op==Op::Function){
+  if(i+1>=code.size()||!functions.emplace(code[i].text,i+1).second)
+   throw Error("invalid or duplicate function marker");
+ }
+ std::vector<std::size_t> returns;
  const auto pop=[&]()->Value{if(stack.empty())throw Error("VM stack underflow");auto v=std::move(stack.back());stack.pop_back();return v;};
  std::size_t ip=0;std::size_t steps=0;
  while(ip<code.size()){
@@ -36,8 +42,11 @@ void execute(const std::vector<Instruction>& code){
    case Op::LessInt:case Op::GreaterInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("integer comparison expects integer operands");stack.emplace_back(x.op==Op::LessInt?*l<*r:*l>*r);break;}
    case Op::JumpIfFalse:{const auto v=pop();const auto* b=std::get_if<bool>(&v);if(!b)throw Error("JUMP_IF_FALSE expects boolean");if(!*b){ip=static_cast<std::size_t>(x.number);continue;}break;}
    case Op::Jump:ip=static_cast<std::size_t>(x.number);continue;
+   case Op::Call:{const auto target=functions.find(x.text);if(target==functions.end())throw Error("undefined function: "+x.text);if(returns.size()>=kMaxInstructions)throw Error("function call depth exceeded");returns.push_back(ip+1);ip=target->second;continue;}
+   case Op::Return:if(returns.empty())throw Error("RETURN outside function call");ip=returns.back();returns.pop_back();continue;
+   case Op::Function:throw Error("function body entered without CALL");
    case Op::Print:std::cout<<show(pop())<<'\n';break;
-   case Op::Halt:return;
+   case Op::Halt:if(!returns.empty())throw Error("HALT reached inside function");return;
   }
   ++ip;
  }
