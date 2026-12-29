@@ -149,15 +149,16 @@ void SemanticAnalyzer::analyze(const Program& program) {
     analyze_body(analyze_body,program.statements,main_scopes,false);
     for(const auto& entry:functions) {
         std::vector<Scope> local_scopes(1);
-        bool has_return=false;
-        const auto inspect_returns = [&](const auto& self,const std::vector<Statement>& body)->void {
+        const auto always_returns = [&](const auto& self,const std::vector<Statement>& body)->bool {
             for(const auto& s:body) {
-                if(s.kind==Statement::Kind::Return) has_return=true;
-                self(self,s.then_body); self(self,s.else_body); self(self,s.while_body);
+                if(s.kind==Statement::Kind::Return) return true;
+                if(s.kind==Statement::Kind::If && !s.else_body.empty() &&
+                   self(self,s.then_body) && self(self,s.else_body)) return true;
             }
+            return false;
         };
-        inspect_returns(inspect_returns,entry.second->function_body);
-        if(!has_return) diagnostics_.error("E3015","function '"+entry.first+"' must contain a return statement",entry.second->span);
+        if(!always_returns(always_returns,entry.second->function_body))
+            diagnostics_.error("E3015","function '"+entry.first+"' must return a value on every control-flow path",entry.second->span);
         analyze_body(analyze_body,entry.second->function_body,local_scopes,true);
     }
 }
