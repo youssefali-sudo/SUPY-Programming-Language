@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -20,7 +21,7 @@ class Error : public std::runtime_error { public: using std::runtime_error::runt
 constexpr std::uint16_t kVersion=1;
 constexpr std::uint32_t kMaxFileBytes=64U*1024U*1024U, kMaxStringBytes=16U*1024U*1024U, kMaxInstructions=1U*1024U*1024U;
 constexpr std::size_t kMaxSourceBytes=8U*1024U*1024U;
-enum class Op:std::uint8_t{PushString=1,PushInt=2,Load=3,Store=4,Concat=5,Print=6,Halt=255};
+enum class Op:std::uint8_t{PushString=1,PushInt=2,Load=3,Store=4,Concat=5,Print=6,AddInt=7,Halt=255};
 struct Instruction{Op op;std::string text;std::int64_t number=0;};
 
 void compile_expression(const Expression& expression, std::vector<Instruction>& code) {
@@ -32,7 +33,7 @@ void compile_expression(const Expression& expression, std::vector<Instruction>& 
    if (!expression.left || !expression.right) throw Error("incomplete addition expression");
    compile_expression(*expression.left, code);
    compile_expression(*expression.right, code);
-   code.push_back({Op::Concat, {}});
+   code.push_back({expression.inferred_type == ValueType::Integer ? Op::AddInt : Op::Concat, {}});
    return;
  }
  throw Error("unsupported expression kind");
@@ -75,7 +76,7 @@ std::vector<Instruction> decode(const std::vector<std::uint8_t>&b){
  if(r.word()!=kVersion)throw Error("unsupported bytecode version");if(r.word()!=0)throw Error("unsupported bytecode flags");
  auto count=r.dword();if(!count||count>kMaxInstructions)throw Error("invalid instruction count");
  std::vector<Instruction>c;c.reserve(count);
- for(std::uint32_t n=0;n<count;n++){auto raw=r.byte();Instruction i{static_cast<Op>(raw),{}};switch(i.op){case Op::PushString:case Op::Load:case Op::Store:i.text=r.text();break;case Op::PushInt:i.number=std::bit_cast<std::int64_t>(r.qword());break;case Op::Concat:case Op::Print:case Op::Halt:break;default:throw Error("unknown opcode");}c.push_back(std::move(i));}
+ for(std::uint32_t n=0;n<count;n++){auto raw=r.byte();Instruction i{static_cast<Op>(raw),{}};switch(i.op){case Op::PushString:case Op::Load:case Op::Store:i.text=r.text();break;case Op::PushInt:i.number=std::bit_cast<std::int64_t>(r.qword());break;case Op::Concat:case Op::Print:case Op::AddInt:case Op::Halt:break;default:throw Error("unknown opcode");}c.push_back(std::move(i));}
  if(!r.done())throw Error("trailing bytecode data");if(c.back().op!=Op::Halt)throw Error("missing HALT");for(std::size_t i=0;i+1<c.size();++i)if(c[i].op==Op::Halt)throw Error("HALT is only valid as the final instruction");return c;
 }
 using Value=std::variant<std::string,std::int64_t>;
@@ -88,6 +89,7 @@ void execute(const std::vector<Instruction>&c){
   case Op::Load:{auto it=vars.find(i.text);if(it==vars.end())throw Error("undefined variable: "+i.text);stack.push_back(it->second);break;}
   case Op::Store:vars[i.text]=pop();break;
   case Op::Concat:{auto rhs=pop();auto lhs=pop();auto a=show(lhs),b=show(rhs);if(a.size()+b.size()>kMaxStringBytes)throw Error("concatenated string too large");stack.emplace_back(a+b);break;}
+  case Op::AddInt:{auto rhs=pop();auto lhs=pop();auto* r=std::get_if<std::int64_t>(&rhs);auto* l=std::get_if<std::int64_t>(&lhs);if(!l||!r)throw Error("ADD_INT expects integer operands");if((*r>0&&*l>std::numeric_limits<std::int64_t>::max()-*r)||(*r<0&&*l<std::numeric_limits<std::int64_t>::min()-*r))throw Error("integer addition overflow");stack.emplace_back(*l+*r);break;}
   case Op::Print:std::cout<<show(pop())<<'\n';break;case Op::Halt:return;
  }
  throw Error("program ended without HALT");
