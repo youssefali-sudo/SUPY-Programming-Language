@@ -2,7 +2,7 @@
 #include "supy/lexer/token.hpp"
 #include "supy/source/source_text.hpp"
 #include <cassert>
-#include <string>
+#include <stdexcept>\n#include <string>
 int main() {
     supy::SourceText source(7, "sample.supy", "let x = 1\nsay(x)\n");
     assert(source.id() == 7);
