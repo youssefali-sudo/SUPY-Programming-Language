@@ -21,7 +21,7 @@
 
 The project is being developed in public. The current bootstrap is deliberately small; future architecture diagrams and examples are plans, not claims of completed functionality.
 
-## Implemented now — Bootstrap 0.2
+## Implemented now — Bootstrap 0.3
 
 The repository currently contains the first executable compiler/VM slice. The modular frontend now drives both checking and bytecode generation for the supported subset:
 
@@ -43,11 +43,22 @@ The repository currently contains the first executable compiler/VM slice. The mo
 ### Try the current subset
 
 ```supy
+fn greet() {
+    return "Hello from SUPY"
+}
+
 let name = "SUPY"
 let answer = 42
-say("Hello from " + name)
+say(greet())
+say(name)
 say(answer)
 say(len(name))
+
+if answer > 40 {
+    say(true)
+} else {
+    say(false)
+}
 ```
 
 Build and run:
@@ -102,7 +113,7 @@ The planned SQL integration will use parameterized queries and established datab
 - [2,000-file architecture plan](docs/ARCHITECTURE-2000.md) — subsystem boundaries, file-growth rules and delivery tracks.
 - [Type-system design](docs/TYPE-SYSTEM-DESIGN.md) — proposed types, inference and conversion rules.
 - [SQL integration design](docs/SQL-DESIGN.md) — parameterized queries, driver boundaries and database security requirements.
-- [Bootstrap 0.2 specification](docs/LANGUAGE-0.1.md) — the exact syntax and binary format currently implemented.
+- [Bootstrap 0.3 specification](docs/LANGUAGE-0.1.md) — the exact syntax and binary format currently implemented.
 
 ## Two-phase roadmap
 
