@@ -9,6 +9,9 @@
 #include <variant>
 #include <vector>
 #include <unordered_map>
+#include "supy/lexer/lexer.hpp"
+#include "supy/semantic/analyzer.hpp"
+#include "supy/syntax/parser.hpp"
 
 namespace fs = std::filesystem;
 namespace supy {
@@ -137,8 +140,25 @@ void write_binary(const fs::path&p,const std::vector<std::uint8_t>&b){auto tmp=p
 }
 int main(int argc,char**argv){
  try{
-  if(argc!=3){std::cerr<<"SUPYC 0.1 bootstrap\nUsage: supyc build file.supy | supyc run file.spb\n";return 2;}
+  if(argc!=3){std::cerr<<"SUPYC 0.1 bootstrap\nUsage: supyc check file.supy | supyc build file.supy | supyc run file.spb\n";return 2;}
   std::string cmd=argv[1];fs::path p=argv[2];
+  if(cmd=="check"){
+   if(p.extension()!=".supy")throw supy::Error("source file must use .supy extension");
+   auto src=supy::read_source(p);
+   supy::SourceText source(1,p.string(),std::move(src));
+   supy::DiagnosticBag diagnostics;
+   auto tokens=supy::Lexer(source,diagnostics).scan();
+   auto program=supy::Parser(source,tokens,diagnostics).parse();
+   supy::SemanticAnalyzer(diagnostics).analyze(program);
+   for(const auto& d:diagnostics.all()){
+    const auto loc=source.locate(d.span.begin);
+    const char* level=d.severity==supy::DiagnosticSeverity::Error?"error":"warning";
+    std::cerr<<source.name()<<":"<<loc.line<<":"<<loc.column<<": "<<level<<"["<<d.code<<"]: "<<d.message<<'\\n';
+   }
+   if(diagnostics.has_errors())return 1;
+   std::cout<<"SUPY check passed ("<<program.statements.size()<<" statements)\\n";
+   return 0;
+  }
   if(cmd=="build"){if(p.extension()!=".supy")throw supy::Error("source file must use .supy extension");auto src=supy::read_source(p);auto code=supy::Parser(supy::Lexer(src).scan()).parse();auto bytes=supy::encode(code);auto out=p;out.replace_extension(".spb");supy::write_binary(out,bytes);std::cout<<"Built "<<out.string()<<" ("<<bytes.size()<<" bytes)\n";return 0;}
   if(cmd=="run"){if(p.extension()!=".spb")throw supy::Error("bytecode file must use .spb extension");std::ifstream f(p,std::ios::binary);if(!f)throw supy::Error("cannot open binary");f.seekg(0,std::ios::end);auto n=f.tellg();if(n<0||static_cast<std::uint64_t>(n)>supy::kMaxFileBytes)throw supy::Error("binary exceeds size limit");std::vector<std::uint8_t>b(static_cast<std::size_t>(n));f.seekg(0);if(!b.empty()&&!f.read(reinterpret_cast<char*>(b.data()),static_cast<std::streamsize>(b.size())))throw supy::Error("binary read failed");supy::execute(supy::decode(b));return 0;}
   std::cerr<<"unknown command\n";return 2;
