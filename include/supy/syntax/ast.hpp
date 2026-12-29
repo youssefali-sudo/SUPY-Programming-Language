@@ -18,7 +18,7 @@ struct Expression {
     std::unique_ptr<Expression> right;
 };
 struct Statement {
-    enum class Kind { Let, Say, If, While };
+    enum class Kind { Let, Set, Say, If, While };
     Kind kind{Kind::Say};
     SourceSpan span{};
     std::string name;
