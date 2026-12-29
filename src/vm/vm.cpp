@@ -41,15 +41,15 @@ void execute(const std::vector<Instruction>& code){
    case Op::AddDynamic:{
     const auto rv=pop(),lv=pop();
     if(const auto* integer_left=std::get_if<std::int64_t>(&lv)){
-     const auto* r=std::get_if<std::int64_t>(&rv);
-     if(!r)throw Error("dynamic addition requires matching operand types");
-     if((*r>0&&*l>std::numeric_limits<std::int64_t>::max()-*r)||(*r<0&&*l<std::numeric_limits<std::int64_t>::min()-*r))throw Error("integer addition overflow");
-     stack.emplace_back(*string_left+*r);
+     const auto* integer_right=std::get_if<std::int64_t>(&rv);
+     if(!integer_right)throw Error("dynamic addition requires matching operand types");
+     if((*integer_right>0&&*integer_left>std::numeric_limits<std::int64_t>::max()-*integer_right)||(*integer_right<0&&*integer_left<std::numeric_limits<std::int64_t>::min()-*integer_right))throw Error("integer addition overflow");
+     stack.emplace_back(*integer_left+*integer_right);
     } else if(const auto* string_left=std::get_if<std::string>(&lv)){
-     const auto* r=std::get_if<std::string>(&rv);
-     if(!r)throw Error("dynamic addition requires matching operand types");
-     if(r->size()>kMaxStringBytes||string_left->size()>kMaxStringBytes-r->size())throw Error("concatenated string too large");
-     stack.emplace_back(*l+*r);
+     const auto* string_right=std::get_if<std::string>(&rv);
+     if(!string_right)throw Error("dynamic addition requires matching operand types");
+     if(string_right->size()>kMaxStringBytes||string_left->size()>kMaxStringBytes-string_right->size())throw Error("concatenated string too large");
+     stack.emplace_back(*string_left+*string_right);
     } else throw Error("dynamic addition does not accept booleans");
     break;
    }
