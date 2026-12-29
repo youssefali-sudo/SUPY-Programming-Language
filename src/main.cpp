@@ -198,14 +198,14 @@ int main(int argc,char**argv){
    for(const auto& d:diagnostics.all()){
     const auto loc=source.locate(d.span.begin);
     const char* level=d.severity==supy::DiagnosticSeverity::Error?"error":"warning";
-    std::cerr<<source.name()<<":"<<loc.line<<":"<<loc.column<<": "<<level<<"["<<d.code<<"]: "<<d.message<<'\\n';
+    std::cerr<<source.name()<<":"<<loc.line<<":"<<loc.column<<": "<<level<<"["<<d.code<<"]: "<<d.message<<'\n';
    }
    if(diagnostics.has_errors())return 1;
    auto code=supy::compile_program(program);
    auto bytes=supy::encode(code);
    auto out=p;out.replace_extension(".spb");
    supy::write_binary(out,bytes);
-   std::cout<<"Built "<<out.string()<<" ("<<bytes.size()<<" bytes)\\n";
+   std::cout<<"Built "<<out.string()<<" ("<<bytes.size()<<" bytes)\n";
    return 0;
   }
   if(cmd=="run"){if(p.extension()!=".spb")throw supy::Error("bytecode file must use .spb extension");std::ifstream f(p,std::ios::binary);if(!f)throw supy::Error("cannot open binary");f.seekg(0,std::ios::end);auto n=f.tellg();if(n<0||static_cast<std::uint64_t>(n)>supy::kMaxFileBytes)throw supy::Error("binary exceeds size limit");std::vector<std::uint8_t>b(static_cast<std::size_t>(n));f.seekg(0);if(!b.empty()&&!f.read(reinterpret_cast<char*>(b.data()),static_cast<std::streamsize>(b.size())))throw supy::Error("binary read failed");supy::execute(supy::decode(b));return 0;}
