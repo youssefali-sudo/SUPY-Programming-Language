@@ -35,7 +35,10 @@ void compile_statements(const std::vector<Statement>& ss,std::vector<Instruction
    c[exit_jump].number=static_cast<std::int64_t>(c.size());
   } else {
    compile_expression(*s.expression,c);
-   c.push_back({s.kind==Statement::Kind::Let?Op::Store:Op::Print,s.kind==Statement::Kind::Let?s.name:std::string{}});
+   if(s.kind==Statement::Kind::Let || s.kind==Statement::Kind::Set)
+    c.push_back({Op::Store,s.name});
+   else
+    c.push_back({Op::Print,{}});
   }
   if(c.size()>=kMaxInstructions)throw Error("too many instructions");
  }
