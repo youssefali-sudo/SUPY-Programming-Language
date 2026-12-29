@@ -8,7 +8,7 @@ if(NOT cr EQUAL 0)
   message(FATAL_ERROR "SUPYC check failed: ${ce}")
 endif()
 
-file(WRITE "${WORK}/invalid.supy" "say(missing)\\n")
+file(WRITE "${WORK}/invalid.supy" "say(missing)\n")
 execute_process(COMMAND "${SUPYC}" check "${WORK}/invalid.supy" RESULT_VARIABLE invalid_check OUTPUT_QUIET ERROR_QUIET)
 if(invalid_check EQUAL 0)
   message(FATAL_ERROR "SUPYC semantic checker accepted an undeclared variable")
