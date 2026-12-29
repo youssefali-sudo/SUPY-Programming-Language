@@ -124,3 +124,13 @@ execute_process(COMMAND "${SUPYC}" check "${WORK}/invalid-while.supy" RESULT_VAR
 if(bad_while EQUAL 0)
   message(FATAL_ERROR "SUPYC accepted a non-boolean while condition")
 endif()
+
+file(WRITE "${WORK}/runaway-loop.supy" "while true {\n}\n")
+execute_process(COMMAND "${SUPYC}" build "${WORK}/runaway-loop.supy" RESULT_VARIABLE runaway_build OUTPUT_QUIET ERROR_VARIABLE runaway_build_error)
+if(NOT runaway_build EQUAL 0)
+  message(FATAL_ERROR "Runaway-loop fixture build failed: ${runaway_build_error}")
+endif()
+execute_process(COMMAND "${SUPYC}" run "${WORK}/runaway-loop.spb" RESULT_VARIABLE runaway_run OUTPUT_QUIET ERROR_VARIABLE runaway_run_error TIMEOUT 10)
+if(runaway_run EQUAL 0)
+  message(FATAL_ERROR "VM did not stop an infinite while loop")
+endif()
