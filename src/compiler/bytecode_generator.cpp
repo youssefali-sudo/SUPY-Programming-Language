@@ -26,7 +26,14 @@ void compile_statements(const std::vector<Statement>& ss,std::vector<Instruction
    compile_statements(s.then_body,c);
    if(!s.else_body.empty()){const auto j=c.size();c.push_back({Op::Jump,{},0});c[jf].number=static_cast<std::int64_t>(c.size());compile_statements(s.else_body,c);c[j].number=static_cast<std::int64_t>(c.size());}
    else c[jf].number=static_cast<std::int64_t>(c.size());
-  }else{
+  } else if(s.kind==Statement::Kind::While) {
+   const auto start=c.size();
+   compile_expression(*s.expression,c);
+   const auto exit_jump=c.size(); c.push_back({Op::JumpIfFalse,{},0});
+   compile_statements(s.while_body,c);
+   c.push_back({Op::Jump,{},static_cast<std::int64_t>(start)});
+   c[exit_jump].number=static_cast<std::int64_t>(c.size());
+  } else {
    compile_expression(*s.expression,c);
    c.push_back({s.kind==Statement::Kind::Let?Op::Store:Op::Print,s.kind==Statement::Kind::Let?s.name:std::string{}});
   }
