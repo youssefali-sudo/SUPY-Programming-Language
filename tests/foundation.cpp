@@ -41,7 +41,7 @@ int main() {
     assert(bad_diagnostics.has_errors());
     assert(!bad_tokens.empty());
 
-    supy::SourceText parse_source(10, "parse.supy", "let a = 7\nsay(a + \"ok\")\n");
+    supy::SourceText parse_source(10, "parse.supy", "let a = \"7\"\nsay(a + \"ok\")\n");
     supy::DiagnosticBag parse_diagnostics;
     const auto parse_tokens = supy::Lexer(parse_source, parse_diagnostics).scan();
     const auto program = supy::Parser(parse_source, parse_tokens, parse_diagnostics).parse();
@@ -51,6 +51,25 @@ int main() {
     assert(program.statements[1].expression->kind == supy::Expression::Kind::Add);
     supy::SemanticAnalyzer(parse_diagnostics).analyze(program);
     assert(!parse_diagnostics.has_errors());
+
+    assert(program.statements[0].expression->inferred_type == supy::ValueType::String);
+    assert(!parse_diagnostics.has_errors());
+
+    supy::SourceText typed_source(12, "typed.supy", "let total = 20 + 22\\nsay(total)\\n");
+    supy::DiagnosticBag typed_diagnostics;
+    const auto typed_tokens = supy::Lexer(typed_source, typed_diagnostics).scan();
+    const auto typed_program = supy::Parser(typed_source, typed_tokens, typed_diagnostics).parse();
+    supy::SemanticAnalyzer(typed_diagnostics).analyze(typed_program);
+    assert(!typed_diagnostics.has_errors());
+    assert(typed_program.statements[0].expression->inferred_type == supy::ValueType::Integer);
+    assert(typed_program.statements[0].expression->left->inferred_type == supy::ValueType::Integer);
+
+    supy::SourceText mixed_source(13, "mixed.supy", "say(1 + \"text\")\\n");
+    supy::DiagnosticBag mixed_diagnostics;
+    const auto mixed_tokens = supy::Lexer(mixed_source, mixed_diagnostics).scan();
+    const auto mixed_program = supy::Parser(mixed_source, mixed_tokens, mixed_diagnostics).parse();
+    supy::SemanticAnalyzer(mixed_diagnostics).analyze(mixed_program);
+    assert(mixed_diagnostics.has_errors());
 
     supy::SourceText invalid_semantic_source(11, "names.supy", "say(missing)\nlet x = 1\nlet x = 2\n");
     supy::DiagnosticBag semantic_diagnostics;
