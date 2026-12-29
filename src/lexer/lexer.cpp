@@ -1,6 +1,7 @@
 #include "supy/lexer/lexer.hpp"
 #include <cstddef>
 #include <string_view>
+#include <utility>
 
 namespace supy {
 Lexer::Lexer(const SourceText& source, DiagnosticBag& diagnostics) noexcept
