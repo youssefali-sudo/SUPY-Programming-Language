@@ -132,6 +132,7 @@ std::vector<Instruction> decode(const std::vector<std::uint8_t>& bytes) {
             case Op::Concat:
             case Op::Print:
             case Op::AddInt:
+            case Op::StringLength:
             case Op::Halt:
                 break;
             default:
