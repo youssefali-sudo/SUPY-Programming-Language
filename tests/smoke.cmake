@@ -151,7 +151,7 @@ if(shadowed EQUAL 0)
   message(FATAL_ERROR "SUPYC accepted nested variable shadowing unsupported by the VM storage model")
 endif()
 
-file(WRITE "${WORK}/functions.supy" "fn answer() {\n  return 40 + 2\n}\nfn greeting() {\n  return \"hello from SUPY\"\n}\nfn local_one() {\n  let value = 11\n  return value\n}\nfn local_two() {\n  let value = 22\n  return value\n}\nlet result = answer()\nsay(result)\nsay(answer() + 1)\nsay(greeting())\nsay(local_one())\nsay(local_one() + 1)\nsay(local_two())\nsay(local_text() + "!")\n")
+file(WRITE "\${WORK}/functions.supy" "fn answer() {\n  return 40 + 2\n}\nfn greeting() {\n  return \"hello from SUPY\"\n}\nfn local_one() {\n  let value = 11\n  return value\n}\nfn local_two() {\n  let value = 22\n  return value\n}\nfn local_text() {\n  let word = \"local\"\n  return word\n}\nlet result = answer()\nsay(result)\nsay(answer() + 1)\nsay(greeting())\nsay(local_one())\nsay(local_one() + 1)\nsay(local_two())\nsay(local_text() + \"!\")\n")
 execute_process(COMMAND "${SUPYC}" check "${WORK}/functions.supy" RESULT_VARIABLE functions_check OUTPUT_QUIET ERROR_VARIABLE functions_check_error)
 if(NOT functions_check EQUAL 0)
   message(FATAL_ERROR "Function semantic/parser check failed: ${functions_check_error}")
