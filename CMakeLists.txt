@@ -10,6 +10,7 @@ add_library(supy_foundation STATIC
     src/source/source_text.cpp
     src/lexer/token.cpp
     src/lexer/lexer.cpp
+    src/syntax/parser.cpp
 )
 target_include_directories(supy_foundation PUBLIC include)
 
