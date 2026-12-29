@@ -154,10 +154,10 @@ int main(int argc,char**argv){
    for(const auto& d:diagnostics.all()){
     const auto loc=source.locate(d.span.begin);
     const char* level=d.severity==supy::DiagnosticSeverity::Error?"error":"warning";
-    std::cerr<<source.name()<<":"<<loc.line<<":"<<loc.column<<": "<<level<<"["<<d.code<<"]: "<<d.message<<'\\n';
+    std::cerr<<source.name()<<":"<<loc.line<<":"<<loc.column<<": "<<level<<"["<<d.code<<"]: "<<d.message<<'\n';
    }
    if(diagnostics.has_errors())return 1;
-   std::cout<<"SUPY check passed ("<<program.statements.size()<<" statements)\\n";
+   std::cout<<"SUPY check passed ("<<program.statements.size()<<" statements)\n";
    return 0;
   }
   if(cmd=="build"){if(p.extension()!=".supy")throw supy::Error("source file must use .supy extension");auto src=supy::read_source(p);auto code=supy::Parser(supy::Lexer(src).scan()).parse();auto bytes=supy::encode(code);auto out=p;out.replace_extension(".spb");supy::write_binary(out,bytes);std::cout<<"Built "<<out.string()<<" ("<<bytes.size()<<" bytes)\n";return 0;}
