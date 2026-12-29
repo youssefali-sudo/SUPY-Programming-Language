@@ -2,6 +2,7 @@
 #include "supy/lexer/lexer.hpp"
 #include "supy/lexer/token.hpp"
 #include "supy/source/source_text.hpp"
+#include "supy/syntax/parser.hpp"
 #include <cassert>
 #include <stdexcept>
 
@@ -38,5 +39,14 @@ int main() {
     const auto bad_tokens = supy::Lexer(bad_source, bad_diagnostics).scan();
     assert(bad_diagnostics.has_errors());
     assert(!bad_tokens.empty());
+
+    supy::SourceText parse_source(10, "parse.supy", "let a = 7\\nsay(a + \\"ok\\")\\n");
+    supy::DiagnosticBag parse_diagnostics;
+    const auto parse_tokens = supy::Lexer(parse_source, parse_diagnostics).scan();
+    const auto program = supy::Parser(parse_source, parse_tokens, parse_diagnostics).parse();
+    assert(!parse_diagnostics.has_errors());
+    assert(program.statements.size() == 2);
+    assert(program.statements[0].kind == supy::Statement::Kind::Let);
+    assert(program.statements[1].expression->kind == supy::Expression::Kind::Add);
     return 0;
 }
