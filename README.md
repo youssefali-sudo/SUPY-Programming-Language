@@ -7,7 +7,7 @@
     <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/network/members"><img src="https://img.shields.io/github/forks/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&logo=git&color=0f766e" alt="Forks"></a>
     <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/actions/workflows/ci.yml"><img src="https://github.com/youssefali-sudo/SUPY-Programming-Language/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&color=7c3aed" alt="Apache 2.0"></a>
-    <img src="https://img.shields.io/badge/status-bootstrap%200.1-orange?style=for-the-badge" alt="Bootstrap 0.1">
+    <img src="https://img.shields.io/badge/status-bootstrap%200.2-orange?style=for-the-badge" alt="Bootstrap 0.2">
     <img src="https://img.shields.io/badge/C%2B%2B-20-00599C?style=for-the-badge&logo=cplusplus" alt="C++20">
   </p>
   <p><em>Simple syntax. Native ambitions. Open source.</em></p>
@@ -21,7 +21,7 @@
 
 The project is being developed in public. The current bootstrap is deliberately small; future architecture diagrams and examples are plans, not claims of completed functionality.
 
-## Implemented now — Bootstrap 0.1
+## Implemented now — Bootstrap 0.2
 
 The repository currently contains the first executable compiler/VM slice. The modular frontend now drives both checking and bytecode generation for the supported subset:
 
@@ -102,7 +102,7 @@ The planned SQL integration will use parameterized queries and established datab
 - [2,000-file architecture plan](docs/ARCHITECTURE-2000.md) — subsystem boundaries, file-growth rules and delivery tracks.
 - [Type-system design](docs/TYPE-SYSTEM-DESIGN.md) — proposed types, inference and conversion rules.
 - [SQL integration design](docs/SQL-DESIGN.md) — parameterized queries, driver boundaries and database security requirements.
-- [Bootstrap 0.1 specification](docs/LANGUAGE-0.1.md) — the exact syntax and binary format currently implemented.
+- [Bootstrap 0.2 specification](docs/LANGUAGE-0.1.md) — the exact syntax and binary format currently implemented.
 
 ## Two-phase roadmap
 
