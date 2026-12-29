@@ -108,6 +108,10 @@ The planned SQL integration will use parameterized queries and established datab
 | SQL/data layer | SQLite first, PostgreSQL later |
 | Standard library | Strings, collections, math, files, networking |
 
+## C++ standard-library foundation
+
+Twenty header-only C++ modules are available under `include/supy/stdlib/`, with the umbrella header `supy/stdlib.hpp`: strings, math, statistics, collections, option, result, bytes, UTF-8 validation, formatting, validation, FNV-1a hashing, numeric parsing, lexical paths, CSV row parsing, JSON string escaping, byte buffers, regular expressions, system time, UUID v4 generation with caller-supplied RNG, and safe SQL placeholder construction. These are C++ library APIs for the compiler/runtime; **they are not yet importable from `.supy` programs**. Language-level imports and VM bindings remain separate roadmap work. `supy_stdlib_tests` covers the public helpers.
+
 ## Engineering specifications
 
 - [2,000-file architecture plan](docs/ARCHITECTURE-2000.md) — subsystem boundaries, file-growth rules and delivery tracks.
