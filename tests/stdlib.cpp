@@ -17,7 +17,8 @@ int main(){
  assert(collections::unique_stable(std::vector<int>{1,1,2}).size()==2);
  Option<int> some=7; assert(value_or_throw(some)==7);
  auto good=Result<int>::ok(42); auto bad=Result<int>::err("failure");
- assert(good.value()==42 && !bad.has_value() && bad.error()=="failure");
+ auto text_result=Result<std::string>::ok("works");
+ assert(good.value()==42 && !bad.has_value() && bad.error()=="failure" && text_result.value()=="works");
  std::vector<std::uint8_t> raw{0,15,255}, decoded;
  assert(bytes::to_hex(raw)=="000fff" && bytes::from_hex("000fff",decoded) && decoded==raw);
  assert(!bytes::from_hex("0xz",decoded));
