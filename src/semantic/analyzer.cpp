@@ -28,6 +28,21 @@ void SemanticAnalyzer::analyze(const Program& program) {
                 }
                 return expression.inferred_type;
             }
+            case Expression::Kind::Length: {
+                if (!expression.left) {
+                    expression.inferred_type = ValueType::Unknown;
+                    return expression.inferred_type;
+                }
+                const auto argument_type = self(self, *expression.left);
+                if (argument_type != ValueType::String && argument_type != ValueType::Unknown) {
+                    diagnostics_.error("E3004", "len() expects a string argument", expression.span);
+                    expression.inferred_type = ValueType::Unknown;
+                } else {
+                    expression.inferred_type = argument_type == ValueType::Unknown
+                        ? ValueType::Unknown : ValueType::Integer;
+                }
+                return expression.inferred_type;
+            }
             case Expression::Kind::Add: {
                 if (!expression.left || !expression.right) {
                     expression.inferred_type = ValueType::Unknown;
