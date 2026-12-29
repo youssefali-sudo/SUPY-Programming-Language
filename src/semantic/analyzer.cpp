@@ -82,7 +82,7 @@ void SemanticAnalyzer::analyze(const Program& program) {
         };
         for (const auto& s : statements) {
             if (s.kind == Statement::Kind::Function) {
-                diagnostics_.error("E3013","nested function declarations are not supported",s.span);
+                if(in_function) diagnostics_.error("E3013","nested function declarations are not supported",s.span);
                 continue;
             }
             const auto t=s.expression?infer(infer,*s.expression):ValueType::Unknown;
@@ -111,9 +111,7 @@ void SemanticAnalyzer::analyze(const Program& program) {
         }
     };
     std::vector<Scope> main_scopes(1);
-    std::vector<Statement> main_statements;
-    for(const auto& s:program.statements) if(s.kind!=Statement::Kind::Function) main_statements.push_back(s);
-    analyze_body(analyze_body,main_statements,main_scopes,false);
+    analyze_body(analyze_body,program.statements,main_scopes,false);
     for(const auto& entry:functions) {
         std::vector<Scope> local_scopes(1);
         bool has_return=false;
