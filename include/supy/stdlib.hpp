@@ -1,0 +1,23 @@
+#pragma once
+// SUPY's C++ standard-library foundation. These APIs are not yet importable
+// from SUPY source; language-level module bindings are a separate milestone.
+#include "supy/stdlib/bytes.hpp"
+#include "supy/stdlib/collections.hpp"
+#include "supy/stdlib/csv.hpp"
+#include "supy/stdlib/encoding.hpp"
+#include "supy/stdlib/format.hpp"
+#include "supy/stdlib/hash.hpp"
+#include "supy/stdlib/json.hpp"
+#include "supy/stdlib/math.hpp"
+#include "supy/stdlib/numeric.hpp"
+#include "supy/stdlib/option.hpp"
+#include "supy/stdlib/path.hpp"
+#include "supy/stdlib/regex.hpp"
+#include "supy/stdlib/result.hpp"
+#include "supy/stdlib/sql.hpp"
+#include "supy/stdlib/statistics.hpp"
+#include "supy/stdlib/strings.hpp"
+#include "supy/stdlib/time.hpp"
+#include "supy/stdlib/uuid.hpp"
+#include "supy/stdlib/validation.hpp"
+#include "supy/stdlib/buffer.hpp"
