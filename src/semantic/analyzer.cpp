@@ -110,6 +110,14 @@ void SemanticAnalyzer::analyze(const Program& program) {
             }
         }
     };
+    const auto reject_nested_functions = [&](const auto& self,const std::vector<Statement>& body,bool top_level)->void {
+        for(const auto& s:body) {
+            if(s.kind==Statement::Kind::Function && !top_level)
+                diagnostics_.error("E3013","function declarations are only allowed at the top level",s.span);
+            self(self,s.then_body,false); self(self,s.else_body,false); self(self,s.while_body,false);
+        }
+    };
+    reject_nested_functions(reject_nested_functions,program.statements,true);
     std::vector<Scope> main_scopes(1);
     analyze_body(analyze_body,program.statements,main_scopes,false);
     for(const auto& entry:functions) {
