@@ -18,6 +18,12 @@ std::string show(const Value& v){
 }
 void execute(const std::vector<Instruction>& code){
  std::vector<Value> stack;std::unordered_map<std::string,Value> vars;
+ std::unordered_map<std::string,std::size_t> functions;
+ for(std::size_t i=0;i<code.size();++i)if(code[i].op==Op::Function){
+  if(i+1>=code.size()||!functions.emplace(code[i].text,i+1).second)
+   throw Error("invalid or duplicate function marker");
+ }
+ std::vector<std::size_t> returns;
  const auto pop=[&]()->Value{if(stack.empty())throw Error("VM stack underflow");auto v=std::move(stack.back());stack.pop_back();return v;};
  std::size_t ip=0;std::size_t steps=0;
  while(ip<code.size()){
@@ -31,13 +37,38 @@ void execute(const std::vector<Instruction>& code){
    case Op::Store:vars[x.text]=pop();break;
    case Op::Concat:{const auto rv=pop(),lv=pop();const auto right=show(rv),left=show(lv);if(right.size()>kMaxStringBytes||left.size()>kMaxStringBytes-right.size())throw Error("concatenated string too large");stack.emplace_back(left+right);break;}
    case Op::StringLength:{const auto v=pop();const auto* s=std::get_if<std::string>(&v);if(!s)throw Error("STRING_LENGTH expects a string operand");if(s->size()>static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))throw Error("string length exceeds integer range");stack.emplace_back(static_cast<std::int64_t>(s->size()));break;}
-   case Op::AddInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("ADD_INT expects integer operands");if((*r>0&&*l>std::numeric_limits<std::int64_t>::max()-*r)||(*r<0&&*l<std::numeric_limits<std::int64_t>::min()-*r))throw Error("integer addition overflow");stack.emplace_back(*l+*r);break;}
+   case Op::AddInt:{
+    const auto rv=pop(),lv=pop();
+    const auto* right=std::get_if<std::int64_t>(&rv);
+    const auto* left=std::get_if<std::int64_t>(&lv);
+    if(!left||!right)throw Error("ADD_INT expects integer operands");
+    if((*right>0&&*left>std::numeric_limits<std::int64_t>::max()-*right)||(*right<0&&*left<std::numeric_limits<std::int64_t>::min()-*right))throw Error("integer addition overflow");
+    stack.emplace_back(*left+*right);break;
+   }
+   case Op::AddDynamic:{
+    const auto rv=pop(),lv=pop();
+    if(const auto* integer_left=std::get_if<std::int64_t>(&lv)){
+     const auto* integer_right=std::get_if<std::int64_t>(&rv);
+     if(!integer_right)throw Error("dynamic addition requires matching operand types");
+     if((*integer_right>0&&*integer_left>std::numeric_limits<std::int64_t>::max()-*integer_right)||(*integer_right<0&&*integer_left<std::numeric_limits<std::int64_t>::min()-*integer_right))throw Error("integer addition overflow");
+     stack.emplace_back(*integer_left+*integer_right);
+    } else if(const auto* string_left=std::get_if<std::string>(&lv)){
+     const auto* string_right=std::get_if<std::string>(&rv);
+     if(!string_right)throw Error("dynamic addition requires matching operand types");
+     if(string_right->size()>kMaxStringBytes||string_left->size()>kMaxStringBytes-string_right->size())throw Error("concatenated string too large");
+     stack.emplace_back(*string_left+*string_right);
+    } else throw Error("dynamic addition does not accept booleans");
+    break;
+   }
    case Op::Equal:{const auto r=pop(),l=pop();if(l.index()!=r.index())throw Error("EQUAL expects operands of the same type");stack.emplace_back(l==r);break;}
    case Op::LessInt:case Op::GreaterInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("integer comparison expects integer operands");stack.emplace_back(x.op==Op::LessInt?*l<*r:*l>*r);break;}
    case Op::JumpIfFalse:{const auto v=pop();const auto* b=std::get_if<bool>(&v);if(!b)throw Error("JUMP_IF_FALSE expects boolean");if(!*b){ip=static_cast<std::size_t>(x.number);continue;}break;}
    case Op::Jump:ip=static_cast<std::size_t>(x.number);continue;
+   case Op::Call:{const auto target=functions.find(x.text);if(target==functions.end())throw Error("undefined function: "+x.text);if(returns.size()>=kMaxInstructions)throw Error("function call depth exceeded");returns.push_back(ip+1);ip=target->second;continue;}
+   case Op::Return:if(returns.empty())throw Error("RETURN outside function call");ip=returns.back();returns.pop_back();continue;
+   case Op::Function:throw Error("function body entered without CALL");
    case Op::Print:std::cout<<show(pop())<<'\n';break;
-   case Op::Halt:return;
+   case Op::Halt:if(!returns.empty())throw Error("HALT reached inside function");return;
   }
   ++ip;
  }
