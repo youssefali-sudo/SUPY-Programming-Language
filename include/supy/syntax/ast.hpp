@@ -18,13 +18,14 @@ struct Expression {
     std::unique_ptr<Expression> right;
 };
 struct Statement {
-    enum class Kind { Let, Say, If };
+    enum class Kind { Let, Say, If, While };
     Kind kind{Kind::Say};
     SourceSpan span{};
     std::string name;
     std::unique_ptr<Expression> expression;
     std::vector<Statement> then_body;
     std::vector<Statement> else_body;
+    std::vector<Statement> while_body;
 };
 struct Program { std::vector<Statement> statements; };
 }
