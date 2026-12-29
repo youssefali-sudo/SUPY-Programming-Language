@@ -50,3 +50,8 @@ add_test(NAME supy_smoke COMMAND ${CMAKE_COMMAND}
     -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/hello.supy
     -DWORK=${CMAKE_CURRENT_BINARY_DIR}
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/smoke.cmake)
+add_test(NAME supy_inventory_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/inventory-check/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/inventory-example-test
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example.cmake)
