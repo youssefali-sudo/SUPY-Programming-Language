@@ -6,7 +6,7 @@ namespace supy {
 SourceText::SourceText(std::uint32_t id, std::string name, std::string text)
     : id_(id), name_(std::move(name)), text_(std::move(text)), line_starts_{0} {
     for (std::size_t i = 0; i < text_.size(); ++i) {
-        if (text_[i] == '\\n') line_starts_.push_back(i + 1);
+        if (text_[i] == '\n') line_starts_.push_back(i + 1);
     }
 }
 std::uint32_t SourceText::id() const noexcept { return id_; }
