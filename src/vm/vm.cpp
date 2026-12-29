@@ -7,80 +7,40 @@
 #include <utility>
 #include <variant>
 #include <vector>
-
 namespace supy {
 namespace {
-using Value = std::variant<std::string, std::int64_t>;
-std::string show(const Value& value) {
-    if (const auto* text = std::get_if<std::string>(&value)) return *text;
-    return std::to_string(std::get<std::int64_t>(value));
+using Value=std::variant<std::string,std::int64_t,bool>;
+std::string show(const Value& v){
+ if(const auto* s=std::get_if<std::string>(&v))return *s;
+ if(const auto* n=std::get_if<std::int64_t>(&v))return std::to_string(*n);
+ return std::get<bool>(v)?"true":"false";
 }
 }
-
-void execute(const std::vector<Instruction>& code) {
-    std::vector<Value> stack;
-    std::unordered_map<std::string, Value> variables;
-    const auto pop = [&]() -> Value {
-        if (stack.empty()) throw Error("VM stack underflow");
-        auto value = std::move(stack.back());
-        stack.pop_back();
-        return value;
-    };
-
-    for (const auto& instruction : code) {
-        switch (instruction.op) {
-            case Op::PushString:
-                stack.emplace_back(instruction.text);
-                break;
-            case Op::PushInt:
-                stack.emplace_back(instruction.number);
-                break;
-            case Op::Load: {
-                const auto found = variables.find(instruction.text);
-                if (found == variables.end())
-                    throw Error("undefined variable: " + instruction.text);
-                stack.push_back(found->second);
-                break;
-            }
-            case Op::Store:
-                variables[instruction.text] = pop();
-                break;
-            case Op::Concat: {
-                const auto right = show(pop());
-                const auto left = show(pop());
-                if (right.size() > kMaxStringBytes || left.size() > kMaxStringBytes - right.size())
-                    throw Error("concatenated string too large");
-                stack.emplace_back(left + right);
-                break;
-            }
-            case Op::StringLength: {
-                const auto value = pop();
-                const auto* string_value = std::get_if<std::string>(&value);
-                if (!string_value) throw Error("STRING_LENGTH expects a string operand");
-                if (string_value->size() > static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))
-                    throw Error("string length exceeds integer range");
-                stack.emplace_back(static_cast<std::int64_t>(string_value->size()));
-                break;
-            }
-            case Op::AddInt: {
-                const auto right_value = pop();
-                const auto left_value = pop();
-                const auto* right = std::get_if<std::int64_t>(&right_value);
-                const auto* left = std::get_if<std::int64_t>(&left_value);
-                if (!left || !right) throw Error("ADD_INT expects integer operands");
-                if ((*right > 0 && *left > std::numeric_limits<std::int64_t>::max() - *right) ||
-                    (*right < 0 && *left < std::numeric_limits<std::int64_t>::min() - *right))
-                    throw Error("integer addition overflow");
-                stack.emplace_back(*left + *right);
-                break;
-            }
-            case Op::Print:
-                std::cout << show(pop()) << '\n';
-                break;
-            case Op::Halt:
-                return;
-        }
-    }
-    throw Error("program ended without HALT");
+void execute(const std::vector<Instruction>& code){
+ std::vector<Value> stack;std::unordered_map<std::string,Value> vars;
+ const auto pop=[&]()->Value{if(stack.empty())throw Error("VM stack underflow");auto v=std::move(stack.back());stack.pop_back();return v;};
+ std::size_t ip=0;std::size_t steps=0;
+ while(ip<code.size()){
+  if(++steps>kMaxInstructions)throw Error("VM instruction limit exceeded");
+  const auto& x=code[ip];
+  switch(x.op){
+   case Op::PushString:stack.emplace_back(x.text);break;
+   case Op::PushInt:stack.emplace_back(x.number);break;
+   case Op::PushBool:stack.emplace_back(x.number==1);break;
+   case Op::Load:{const auto it=vars.find(x.text);if(it==vars.end())throw Error("undefined variable: "+x.text);stack.push_back(it->second);break;}
+   case Op::Store:vars[x.text]=pop();break;
+   case Op::Concat:{const auto rv=pop(),lv=pop();const auto right=show(rv),left=show(lv);if(right.size()>kMaxStringBytes||left.size()>kMaxStringBytes-right.size())throw Error("concatenated string too large");stack.emplace_back(left+right);break;}
+   case Op::StringLength:{const auto v=pop();const auto* s=std::get_if<std::string>(&v);if(!s)throw Error("STRING_LENGTH expects a string operand");if(s->size()>static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))throw Error("string length exceeds integer range");stack.emplace_back(static_cast<std::int64_t>(s->size()));break;}
+   case Op::AddInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("ADD_INT expects integer operands");if((*r>0&&*l>std::numeric_limits<std::int64_t>::max()-*r)||(*r<0&&*l<std::numeric_limits<std::int64_t>::min()-*r))throw Error("integer addition overflow");stack.emplace_back(*l+*r);break;}
+   case Op::Equal:{const auto r=pop(),l=pop();if(l.index()!=r.index())throw Error("EQUAL expects operands of the same type");stack.emplace_back(l==r);break;}
+   case Op::LessInt:case Op::GreaterInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("integer comparison expects integer operands");stack.emplace_back(x.op==Op::LessInt?*l<*r:*l>*r);break;}
+   case Op::JumpIfFalse:{const auto v=pop();const auto* b=std::get_if<bool>(&v);if(!b)throw Error("JUMP_IF_FALSE expects boolean");if(!*b){ip=static_cast<std::size_t>(x.number);continue;}break;}
+   case Op::Jump:ip=static_cast<std::size_t>(x.number);continue;
+   case Op::Print:std::cout<<show(pop())<<'\n';break;
+   case Op::Halt:return;
+  }
+  ++ip;
+ }
+ throw Error("program ended without HALT");
 }
 }

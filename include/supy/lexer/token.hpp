@@ -4,12 +4,10 @@
 namespace supy {
 enum class TokenKind {
     Identifier, Integer, String,
-    Equal, LeftParen, RightParen, Plus,
+    Equal, EqualEqual, Less, Greater, LeftBrace, RightBrace,
+    LeftParen, RightParen, Plus,
     Newline, EndOfFile, Invalid
 };
-struct Token {
-    TokenKind kind{TokenKind::Invalid};
-    SourceSpan span{};
-};
+struct Token { TokenKind kind{TokenKind::Invalid}; SourceSpan span{}; };
 [[nodiscard]] std::string_view token_kind_name(TokenKind kind) noexcept;
 }

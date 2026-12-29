@@ -4,27 +4,28 @@
 #include <memory>
 #include <string>
 #include <vector>
-
 namespace supy {
-enum class ValueType { Unknown, Integer, String };
+enum class ValueType { Unknown, Integer, String, Boolean };
 struct Expression {
-    enum class Kind { String, Integer, Name, Add, Length };
+    enum class Kind { String, Integer, Boolean, Name, Add, Length, Equal, Less, Greater };
     Kind kind{Kind::String};
     SourceSpan span{};
     std::string string_value;
     std::int64_t integer_value{0};
+    bool boolean_value{false};
     mutable ValueType inferred_type{ValueType::Unknown};
     std::unique_ptr<Expression> left;
     std::unique_ptr<Expression> right;
 };
 struct Statement {
-    enum class Kind { Let, Say };
+    enum class Kind { Let, Set, Say, If, While };
     Kind kind{Kind::Say};
     SourceSpan span{};
     std::string name;
     std::unique_ptr<Expression> expression;
+    std::vector<Statement> then_body;
+    std::vector<Statement> else_body;
+    std::vector<Statement> while_body;
 };
-struct Program {
-    std::vector<Statement> statements;
-};
+struct Program { std::vector<Statement> statements; };
 }
