@@ -14,7 +14,7 @@ void compile_expression(const Expression& e,std::vector<Instruction>& c,const st
   case Expression::Kind::Name:c.push_back({Op::Load,scope+e.string_value});return;
   case Expression::Kind::Call:c.push_back({Op::Call,e.string_value});return;
   case Expression::Kind::Length:if(!e.left)throw Error("incomplete len expression");compile_expression(*e.left,c,scope);c.push_back({Op::StringLength,{}});return;
-  case Expression::Kind::Add:if(!e.left||!e.right)throw Error("incomplete addition expression");compile_expression(*e.left,c,scope);compile_expression(*e.right,c,scope);c.push_back({e.inferred_type==ValueType::Integer?Op::AddInt:Op::Concat,{}});return;
+  case Expression::Kind::Add:if(!e.left||!e.right)throw Error("incomplete addition expression");compile_expression(*e.left,c,scope);compile_expression(*e.right,c,scope);c.push_back({e.inferred_type==ValueType::Integer?Op::AddInt:(e.inferred_type==ValueType::String?Op::Concat:Op::AddDynamic),{}});return;
   case Expression::Kind::Equal:case Expression::Kind::Less:case Expression::Kind::Greater:
    if(!e.left||!e.right)throw Error("incomplete comparison");compile_expression(*e.left,c,scope);compile_expression(*e.right,c,scope);
    c.push_back({e.kind==Expression::Kind::Equal?Op::Equal:(e.kind==Expression::Kind::Less?Op::LessInt:Op::GreaterInt),{}});return;
