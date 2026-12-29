@@ -22,6 +22,10 @@ void SemanticAnalyzer::analyze(const Program& program) {
             case Expression::Kind::Equal:
             case Expression::Kind::Less:
             case Expression::Kind::Greater: return ValueType::Boolean;
+            case Expression::Kind::Call: {
+                const auto it=function_types.find(e.string_value);
+                return it==function_types.end()?ValueType::Unknown:it->second;
+            }
             default: return ValueType::Unknown;
         }
     };
@@ -33,6 +37,17 @@ void SemanticAnalyzer::analyze(const Program& program) {
             if (item.kind == Statement::Kind::Return && item.expression) {
                 function_types[s.name] = quick_type(quick_type,*item.expression);
                 break;
+            }
+        }
+    }
+    for(std::size_t pass=0;pass<functions.size();++pass) {
+        for(const auto& entry:functions) {
+            for(const auto& item:entry.second->function_body) {
+                if(item.kind==Statement::Kind::Return && item.expression) {
+                    const auto inferred=quick_type(quick_type,*item.expression);
+                    if(inferred!=ValueType::Unknown) function_types[entry.first]=inferred;
+                    break;
+                }
             }
         }
     }
