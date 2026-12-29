@@ -106,7 +106,7 @@ execute_process(COMMAND "${SUPYC}" check "${WORK}/invalid-comparison.supy" RESUL
 if(bad_comparison EQUAL 0)
   message(FATAL_ERROR "SUPYC accepted ordered comparison of strings")
 endif()
-file(WRITE "${WORK}/while.supy" "let count = 0\nwhile count < 3 {\n  say(count)\n  let count = count + 1\n}\n")
+file(WRITE "${WORK}/while.supy" "let count = 0\nwhile count < 3 {\n  say(count)\n  count = count + 1\n}\n")
 execute_process(COMMAND "${SUPYC}" check "${WORK}/while.supy" RESULT_VARIABLE while_check OUTPUT_QUIET ERROR_VARIABLE while_check_error)
 if(NOT while_check EQUAL 0)
   message(FATAL_ERROR "while semantic/parser check failed: ${while_check_error}")
