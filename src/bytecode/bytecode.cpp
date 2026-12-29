@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 namespace supy {
@@ -65,6 +66,13 @@ std::vector<Instruction> decode(const std::vector<std::uint8_t>& b){
  if(!r.done())throw Error("trailing bytecode data");if(code.back().op!=Op::Halt)throw Error("missing HALT");
  for(std::size_t i=0;i+1<code.size();++i)if(code[i].op==Op::Halt)throw Error("HALT is only valid as the final instruction");
  for(const auto& x:code)if(is_jump(x.op)&&(x.number<0||static_cast<std::uint64_t>(x.number)>=code.size()))throw Error("invalid jump target");
+ std::unordered_set<std::string> function_names;
+ for(std::size_t i=0;i<code.size();++i)if(code[i].op==Op::Function) {
+  if(code[i].text.empty()||i+1>=code.size()||!function_names.insert(code[i].text).second)
+   throw Error("invalid or duplicate function marker");
+ }
+ for(const auto& x:code)if(x.op==Op::Call&&!function_names.contains(x.text))
+  throw Error("call references an undefined function");
  return code;
 }
 }
