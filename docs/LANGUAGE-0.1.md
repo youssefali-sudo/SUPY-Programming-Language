@@ -1,4 +1,4 @@
-# SUPY Bootstrap Specification 0.2
+# SUPY Bootstrap Specification 0.3
 
 This document describes the implemented bootstrap language subset. The binary container remains version 1; new opcodes are backward-compatible additions to the instruction set, while older readers may reject bytecode containing them.
 
@@ -46,7 +46,7 @@ Variables declared inside an if/else branch are scoped to that branch. The condi
 
 ## Binary format
 
-A .spb file contains ASCII SUPY, little-endian u16 version 1, u16 flags (must be zero), u32 instruction count, then opcode-tagged operands. String operands use u32 byte length plus UTF-8 bytes; integer operands use 64-bit little-endian two's complement. Boolean operands use one byte (0 or 1); jump operands use a u32 absolute instruction index.
+A .spb file contains ASCII SUPY, little-endian u16 version 1, u16 flags (must be zero), u32 instruction count, then opcode-tagged operands. String operands use u32 byte length plus UTF-8 bytes; integer operands use 64-bit little-endian two's complement. Boolean operands use one byte (0 or 1); jump operands use a u32 absolute instruction index. Function markers and calls carry length-prefixed function names; calls transfer control to the matching function body, and return restores the caller instruction pointer while preserving the returned value.
 
 The VM validates the signature, version, flags, opcode set, operand lengths, instruction count, file limits, trailing data, HALT placement, boolean encodings, and every jump target before execution.
 
