@@ -83,3 +83,13 @@ execute_process(COMMAND "${SUPYC}" check "${WORK}/invalid-length.supy" RESULT_VA
 if(invalid_len EQUAL 0)
   message(FATAL_ERROR "SUPYC accepted len() with a non-string argument")
 endif()
+
+file(WRITE "${WORK}/string-length-edge.supy" "say(len(\"\"))\nsay(len(\"é\"))\n")
+execute_process(COMMAND "${SUPYC}" build "${WORK}/string-length-edge.supy" RESULT_VARIABLE len_edge_build OUTPUT_QUIET ERROR_VARIABLE len_edge_error)
+if(NOT len_edge_build EQUAL 0)
+  message(FATAL_ERROR "String length edge-case build failed: ${len_edge_error}")
+endif()
+execute_process(COMMAND "${SUPYC}" run "${WORK}/string-length-edge.spb" RESULT_VARIABLE len_edge_run OUTPUT_VARIABLE len_edge_output ERROR_VARIABLE len_edge_run_error)
+if(NOT len_edge_run EQUAL 0 OR NOT len_edge_output STREQUAL "0\n2\n")
+  message(FATAL_ERROR "String length edge-case runtime failed: [${len_edge_output}] ${len_edge_run_error}")
+endif()
