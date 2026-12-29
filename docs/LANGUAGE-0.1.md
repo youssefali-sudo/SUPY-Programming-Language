@@ -23,6 +23,8 @@ Supported statements:
 - `let name = expression`
 - `say(expression)` and `print(expression)`
 - `if condition { ... }` with optional `else { ... }`; nested blocks are supported.
+- `while condition { ... }`; the body repeats while the boolean condition is true.
+- `name = expression` updates a previously declared variable without changing its type.
 
 Supported values and expressions:
 - UTF-8 strings with escapes `\\`, `\"`, `\n`, `\r`, and `\t`.
@@ -33,7 +35,7 @@ Supported values and expressions:
 - `==` for values of the same type.
 - `<` and `>` for integer operands only.
 
-Variables declared inside an if/else branch are scoped to that branch. The condition of an if statement must have boolean type. The current grammar intentionally has no `<=`, `>=`, `!=`, `and`, or `or` operators.
+Variables declared inside an if/else branch are scoped to that branch. The condition of an if or while statement must have boolean type. The VM enforces an instruction-step limit per program execution to bound runaway loops. The current grammar intentionally has no `<=`, `>=`, `!=`, `and`, or `or` operators.
 
 ## Binary format
 
@@ -43,4 +45,4 @@ The VM validates the signature, version, flags, opcode set, operand lengths, ins
 
 ## Not implemented yet
 
-Loops, functions, static type declarations, SQL, native compilation, imports, concurrency, filesystem/process/network APIs, and sandboxing are not part of this bootstrap.
+Functions, static type declarations, SQL, native compilation, imports, concurrency, filesystem/process/network APIs, and sandboxing are not part of this bootstrap.
