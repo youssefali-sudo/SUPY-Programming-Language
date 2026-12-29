@@ -60,6 +60,13 @@ void SemanticAnalyzer::analyze(const Program& program) {
             if(s.kind==Statement::Kind::Let) {
                 if(scopes.back().contains(s.name)) diagnostics_.error("E3002","variable '"+s.name+"' is already declared in this scope",s.span);
                 else scopes.back().emplace(s.name,t);
+            } else if(s.kind==Statement::Kind::Set) {
+                bool declared=false;
+                for(auto it=scopes.rbegin();it!=scopes.rend();++it) {
+                    const auto found=it->find(s.name);
+                    if(found!=it->end()) { declared=true; if(found->second!=t && t!=ValueType::Unknown) diagnostics_.error("E3009","assignment changes the variable type",s.span); break; }
+                }
+                if(!declared) diagnostics_.error("E3010","assignment to undeclared variable '"+s.name+"'",s.span);
             } else if(s.kind==Statement::Kind::If) {
                 if(t!=ValueType::Boolean && t!=ValueType::Unknown)
                     diagnostics_.error("E3007","if condition must be boolean",s.expression->span);
