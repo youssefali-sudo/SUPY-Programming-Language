@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <bit>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -114,8 +115,8 @@ std::vector<Instruction> decode(const std::vector<std::uint8_t>&b){
  if(r.word()!=kVersion)throw Error("unsupported bytecode version");if(r.word()!=0)throw Error("unsupported bytecode flags");
  auto count=r.dword();if(!count||count>kMaxInstructions)throw Error("invalid instruction count");
  std::vector<Instruction>c;c.reserve(count);
- for(std::uint32_t n=0;n<count;n++){auto raw=r.byte();Instruction i{static_cast<Op>(raw),{}};switch(i.op){case Op::PushString:case Op::Load:case Op::Store:i.text=r.text();break;case Op::PushInt:i.number=static_cast<std::int64_t>(r.qword());break;case Op::Concat:case Op::Print:case Op::Halt:break;default:throw Error("unknown opcode");}c.push_back(std::move(i));}
- if(!r.done())throw Error("trailing bytecode data");if(c.back().op!=Op::Halt)throw Error("missing HALT");return c;
+ for(std::uint32_t n=0;n<count;n++){auto raw=r.byte();Instruction i{static_cast<Op>(raw),{}};switch(i.op){case Op::PushString:case Op::Load:case Op::Store:i.text=r.text();break;case Op::PushInt:i.number=std::bit_cast<std::int64_t>(r.qword());break;case Op::Concat:case Op::Print:case Op::Halt:break;default:throw Error("unknown opcode");}c.push_back(std::move(i));}
+ if(!r.done())throw Error("trailing bytecode data");if(c.back().op!=Op::Halt)throw Error("missing HALT");for(std::size_t i=0;i+1<c.size();++i)if(c[i].op==Op::Halt)throw Error("HALT is only valid as the final instruction");return c;
 }
 using Value=std::variant<std::string,std::int64_t>;
 std::string show(const Value&v){if(auto s=std::get_if<std::string>(&v))return *s;return std::to_string(std::get<std::int64_t>(v));}
@@ -138,8 +139,8 @@ int main(int argc,char**argv){
  try{
   if(argc!=3){std::cerr<<"SUPYC 0.1 bootstrap\nUsage: supyc build file.supy | supyc run file.spb\n";return 2;}
   std::string cmd=argv[1];fs::path p=argv[2];
-  if(cmd=="build"){auto src=supy::read_source(p);auto code=supy::Parser(supy::Lexer(src).scan()).parse();auto bytes=supy::encode(code);auto out=p;out.replace_extension(".spb");supy::write_binary(out,bytes);std::cout<<"Built "<<out.string()<<" ("<<bytes.size()<<" bytes)\n";return 0;}
-  if(cmd=="run"){std::ifstream f(p,std::ios::binary);if(!f)throw supy::Error("cannot open binary");f.seekg(0,std::ios::end);auto n=f.tellg();if(n<0||static_cast<std::uint64_t>(n)>supy::kMaxFileBytes)throw supy::Error("binary exceeds size limit");std::vector<std::uint8_t>b(static_cast<std::size_t>(n));f.seekg(0);if(!b.empty()&&!f.read(reinterpret_cast<char*>(b.data()),static_cast<std::streamsize>(b.size())))throw supy::Error("binary read failed");supy::execute(supy::decode(b));return 0;}
+  if(cmd=="build"){if(p.extension()!=".supy")throw supy::Error("source file must use .supy extension");auto src=supy::read_source(p);auto code=supy::Parser(supy::Lexer(src).scan()).parse();auto bytes=supy::encode(code);auto out=p;out.replace_extension(".spb");supy::write_binary(out,bytes);std::cout<<"Built "<<out.string()<<" ("<<bytes.size()<<" bytes)\n";return 0;}
+  if(cmd=="run"){if(p.extension()!=".spb")throw supy::Error("bytecode file must use .spb extension");std::ifstream f(p,std::ios::binary);if(!f)throw supy::Error("cannot open binary");f.seekg(0,std::ios::end);auto n=f.tellg();if(n<0||static_cast<std::uint64_t>(n)>supy::kMaxFileBytes)throw supy::Error("binary exceeds size limit");std::vector<std::uint8_t>b(static_cast<std::size_t>(n));f.seekg(0);if(!b.empty()&&!f.read(reinterpret_cast<char*>(b.data()),static_cast<std::streamsize>(b.size())))throw supy::Error("binary read failed");supy::execute(supy::decode(b));return 0;}
   std::cerr<<"unknown command\n";return 2;
  }catch(const std::exception&e){std::cerr<<"SUPY error: "<<e.what()<<'\n';return 1;}
 }
