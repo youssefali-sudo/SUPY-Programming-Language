@@ -99,3 +99,7 @@ add_test(NAME supy_bytecode_tests COMMAND supy_bytecode_tests)
 add_executable(supy_bytecode_property_tests tests/bytecode_property.cpp)
 target_link_libraries(supy_bytecode_property_tests PRIVATE supy_runtime)
 add_test(NAME supy_bytecode_property_tests COMMAND supy_bytecode_property_tests)
+
+add_executable(supy_stdlib_tests tests/stdlib.cpp)
+target_link_libraries(supy_stdlib_tests PRIVATE supy_foundation)
+add_test(NAME supy_stdlib_tests COMMAND supy_stdlib_tests)
