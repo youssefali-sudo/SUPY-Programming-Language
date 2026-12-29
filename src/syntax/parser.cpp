@@ -49,6 +49,15 @@ Program Parser::parse() {
                 node->span={source_.id(),span(current).begin,position_>current?span(position_-1).end:span(current).end};
                 node->left=std::move(arg); return node;
             }
+            if(kind(current+1)==TokenKind::LeftParen) {
+                auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Call;
+                node->span=span(current); node->string_value=std::string(text(current));
+                advance(); advance();
+                if(kind(position_)!=TokenKind::RightParen)
+                    report("E2013","functions currently accept no arguments",span(position_));
+                else advance();
+                return node;
+            }
             auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Name;
             node->span=span(current); node->string_value=std::string(text(current)); advance(); return node;
         }
@@ -74,6 +83,26 @@ Program Parser::parse() {
     std::function<bool(Statement&)> parse_statement;
     parse_statement = [&](Statement& s) -> bool {
         const auto begin=position_;
+        if(kind(position_)==TokenKind::Identifier && text(position_)=="fn") {
+            advance(); s.kind=Statement::Kind::Function;
+            if(kind(position_)!=TokenKind::Identifier) { report("E2014","expected a function name",span(position_)); return false; }
+            s.name=std::string(text(position_)); advance();
+            if(kind(position_)!=TokenKind::LeftParen) report("E2015","expected '(' after function name",span(position_));
+            else advance();
+            if(kind(position_)!=TokenKind::RightParen) report("E2013","functions currently accept no arguments",span(position_));
+            else advance();
+            skip_newlines();
+            if(kind(position_)!=TokenKind::LeftBrace) report("E2016","expected '{' before function body",span(position_));
+            else advance();
+            s.function_body=parse_block(true);
+            const auto end=position_>begin?span(position_-1).end:span(begin).end;
+            s.span={source_.id(),span(begin).begin,end}; return true;
+        }
+        if(kind(position_)==TokenKind::Identifier && text(position_)=="return") {
+            advance(); s.kind=Statement::Kind::Return; s.expression=expression();
+            const auto last=position_>begin?position_-1:begin;
+            s.span={source_.id(),span(begin).begin,span(last).end}; return s.expression!=nullptr;
+        }
         if(kind(position_)==TokenKind::Identifier && (text(position_)=="if" || text(position_)=="while")) {
             const bool is_while=text(position_)=="while";
             advance(); s.kind=is_while?Statement::Kind::While:Statement::Kind::If;
@@ -105,7 +134,7 @@ Program Parser::parse() {
         } else if(kind(position_)==TokenKind::Identifier && (text(position_)=="say" || text(position_)=="print")) {
             advance(); s.kind=Statement::Kind::Say;
             if(kind(position_)!=TokenKind::LeftParen) report("E2005","expected '(' after say",span(position_)); else advance();
-        } else { report("E2006","expected let, assignment, say(expression), if, or while",span(position_)); return false; }
+        } else { report("E2006","expected fn, return, let, assignment, say(expression), if, or while",span(position_)); return false; }
         s.expression=expression();
         if(s.kind==Statement::Kind::Say) { if(kind(position_)!=TokenKind::RightParen) report("E2007","expected ')' after expression",span(position_)); else advance(); }
         if(kind(position_)!=TokenKind::Newline && kind(position_)!=TokenKind::RightBrace && kind(position_)!=TokenKind::EndOfFile) {
