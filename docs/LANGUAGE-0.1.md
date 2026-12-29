@@ -1,23 +1,46 @@
-# SUPY Bootstrap Specification 0.1
+# SUPY Bootstrap Specification 0.2
 
-This is the small executable subset implemented by the first compiler milestone.
+This document describes the implemented bootstrap language subset. The binary container remains version 1; new opcodes are backward-compatible additions to the instruction set, while older readers may reject bytecode containing them.
 
 ## Syntax
+
+Statements end at a newline or semicolon. `#` begins a comment.
+
 ```supy
 let name = "SUPY"
-let answer = 42
+let score = 42
 say("Hello from " + name)
-say(answer)
+say(len(name))
+
+if score > 40 {
+    say(true)
+} else {
+    say(false)
+}
 ```
 
-Statements are newline-terminated. `#` begins a comment. `let name = expression` stores a variable. `say(expression)` and `print(expression)` output one value and a newline.
+Supported statements:
+- `let name = expression`
+- `say(expression)` and `print(expression)`
+- `if condition { ... }` with optional `else { ... }`; nested blocks are supported.
 
-Expressions support quoted strings, signed 64-bit decimal integers, variable references, and left-associative `+` concatenation. String escapes: `\\`, `\"`, `\n`, `\r`, `\t`.
+Supported values and expressions:
+- UTF-8 strings with escapes `\\`, `\"`, `\n`, `\r`, and `\t`.
+- Signed 64-bit decimal integers.
+- Boolean literals `true` and `false`.
+- Variable references and `len(string)` (UTF-8 byte length).
+- `+` for two integers or two strings.
+- `==` for values of the same type.
+- `<` and `>` for integer operands only.
+
+Variables declared inside an if/else branch are scoped to that branch. The condition of an if statement must have boolean type. The current grammar intentionally has no `<=`, `>=`, `!=`, `and`, or `or` operators.
 
 ## Binary format
-A .spb file contains ASCII SUPY, little-endian u16 version 1, u16 flags (must be zero), u32 instruction count, then opcode-tagged operands. String operands use u32 byte length plus UTF-8 bytes; integer operands use 64-bit little-endian two's complement.
 
-The VM rejects unknown opcodes, unsupported versions/flags, invalid counts, oversized input, malformed lengths, truncation, trailing data, and missing HALT.
+A .spb file contains ASCII SUPY, little-endian u16 version 1, u16 flags (must be zero), u32 instruction count, then opcode-tagged operands. String operands use u32 byte length plus UTF-8 bytes; integer operands use 64-bit little-endian two's complement. Boolean operands use one byte (0 or 1); jump operands use a u32 absolute instruction index.
+
+The VM validates the signature, version, flags, opcode set, operand lengths, instruction count, file limits, trailing data, HALT placement, boolean encodings, and every jump target before execution.
 
 ## Not implemented yet
-Functions, blocks, control flow, static types, SQL, native compilation, imports, concurrency, and sandboxing are not part of this bootstrap.
+
+Loops, functions, static type declarations, SQL, native compilation, imports, concurrency, filesystem/process/network APIs, and sandboxing are not part of this bootstrap.
