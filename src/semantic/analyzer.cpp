@@ -65,6 +65,10 @@ void SemanticAnalyzer::analyze(const Program& program) {
                     diagnostics_.error("E3007","if condition must be boolean",s.expression->span);
                 scopes.emplace_back(); self(self,s.then_body); scopes.pop_back();
                 scopes.emplace_back(); self(self,s.else_body); scopes.pop_back();
+            } else if(s.kind==Statement::Kind::While) {
+                if(t!=ValueType::Boolean && t!=ValueType::Unknown)
+                    diagnostics_.error("E3008","while condition must be boolean",s.expression->span);
+                scopes.emplace_back(); self(self,s.while_body); scopes.pop_back();
             }
         }
     };
