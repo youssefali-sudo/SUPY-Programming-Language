@@ -1,7 +1,6 @@
 #pragma once
 // SUPY's C++ standard-library foundation. These APIs are not yet importable
 // from SUPY source; language-level module bindings are a separate milestone.
-#include "supy/stdlib/algorithms.hpp"
 #include "supy/stdlib/bytes.hpp"
 #include "supy/stdlib/collections.hpp"
 #include "supy/stdlib/csv.hpp"
