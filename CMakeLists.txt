@@ -9,7 +9,7 @@ if(MSVC)
 else()
   target_compile_options(supyc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
-add_executable(supy_foundation_tests tests/foundation.cpp)\ntarget_link_libraries(supy_foundation_tests PRIVATE supy_foundation)\nadd_test(NAME supy_foundation_tests COMMAND supy_foundation_tests)\n\nenable_testing()
+enable_testing()\nadd_executable(supy_foundation_tests tests/foundation.cpp)\ntarget_link_libraries(supy_foundation_tests PRIVATE supy_foundation)\nadd_test(NAME supy_foundation_tests COMMAND supy_foundation_tests)
 add_test(NAME supy_smoke COMMAND ${CMAKE_COMMAND}
   -DSUPYC=$<TARGET_FILE:supyc>
   -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/hello.supy
