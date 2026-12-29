@@ -38,6 +38,21 @@ void execute(const std::vector<Instruction>& code){
    case Op::Concat:{const auto rv=pop(),lv=pop();const auto right=show(rv),left=show(lv);if(right.size()>kMaxStringBytes||left.size()>kMaxStringBytes-right.size())throw Error("concatenated string too large");stack.emplace_back(left+right);break;}
    case Op::StringLength:{const auto v=pop();const auto* s=std::get_if<std::string>(&v);if(!s)throw Error("STRING_LENGTH expects a string operand");if(s->size()>static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))throw Error("string length exceeds integer range");stack.emplace_back(static_cast<std::int64_t>(s->size()));break;}
    case Op::AddInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("ADD_INT expects integer operands");if((*r>0&&*l>std::numeric_limits<std::int64_t>::max()-*r)||(*r<0&&*l<std::numeric_limits<std::int64_t>::min()-*r))throw Error("integer addition overflow");stack.emplace_back(*l+*r);break;}
+   case Op::AddDynamic:{
+    const auto rv=pop(),lv=pop();
+    if(const auto* l=std::get_if<std::int64_t>(&lv)){
+     const auto* r=std::get_if<std::int64_t>(&rv);
+     if(!r)throw Error("dynamic addition requires matching operand types");
+     if((*r>0&&*l>std::numeric_limits<std::int64_t>::max()-*r)||(*r<0&&*l<std::numeric_limits<std::int64_t>::min()-*r))throw Error("integer addition overflow");
+     stack.emplace_back(*l+*r);
+    } else if(const auto* l=std::get_if<std::string>(&lv)){
+     const auto* r=std::get_if<std::string>(&rv);
+     if(!r)throw Error("dynamic addition requires matching operand types");
+     if(r->size()>kMaxStringBytes||l->size()>kMaxStringBytes-r->size())throw Error("concatenated string too large");
+     stack.emplace_back(*l+*r);
+    } else throw Error("dynamic addition does not accept booleans");
+    break;
+   }
    case Op::Equal:{const auto r=pop(),l=pop();if(l.index()!=r.index())throw Error("EQUAL expects operands of the same type");stack.emplace_back(l==r);break;}
    case Op::LessInt:case Op::GreaterInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("integer comparison expects integer operands");stack.emplace_back(x.op==Op::LessInt?*l<*r:*l>*r);break;}
    case Op::JumpIfFalse:{const auto v=pop();const auto* b=std::get_if<bool>(&v);if(!b)throw Error("JUMP_IF_FALSE expects boolean");if(!*b){ip=static_cast<std::size_t>(x.number);continue;}break;}
