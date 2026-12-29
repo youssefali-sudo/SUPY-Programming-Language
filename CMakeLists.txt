@@ -91,3 +91,7 @@ add_test(NAME supy_countdown_example COMMAND ${CMAKE_COMMAND}
 Countdown complete
 "
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
+add_executable(supy_bytecode_tests tests/bytecode.cpp)
+target_link_libraries(supy_bytecode_tests PRIVATE supy_runtime)
+add_test(NAME supy_bytecode_tests COMMAND supy_bytecode_tests)
