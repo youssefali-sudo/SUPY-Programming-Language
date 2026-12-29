@@ -7,7 +7,7 @@
 namespace supy {
 enum class ValueType { Unknown, Integer, String, Boolean };
 struct Expression {
-    enum class Kind { String, Integer, Boolean, Name, Add, Length, Equal, Less, Greater };
+    enum class Kind { String, Integer, Boolean, Name, Add, Length, Equal, Less, Greater, Call };
     Kind kind{Kind::String};
     SourceSpan span{};
     std::string string_value;
@@ -18,7 +18,7 @@ struct Expression {
     std::unique_ptr<Expression> right;
 };
 struct Statement {
-    enum class Kind { Let, Set, Say, If, While };
+    enum class Kind { Let, Set, Say, If, While, Function, Return };
     Kind kind{Kind::Say};
     SourceSpan span{};
     std::string name;
@@ -26,6 +26,7 @@ struct Statement {
     std::vector<Statement> then_body;
     std::vector<Statement> else_body;
     std::vector<Statement> while_body;
+    std::vector<Statement> function_body;
 };
 struct Program { std::vector<Statement> statements; };
 }
