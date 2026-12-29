@@ -115,6 +115,7 @@ The planned SQL integration will use parameterized queries and established datab
 - [SQL integration design](docs/SQL-DESIGN.md) — parameterized queries, driver boundaries and database security requirements.
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md) — compiler/runtime delivery tracks and explicit implementation status.
 - [Testing strategy](docs/TESTING-STRATEGY.md) — unit, integration, bytecode robustness and release-gate coverage.
+- [Function parameters and call-frame ABI](docs/FUNCTION-PARAMETERS-ABI.md) — the v2 calling convention, semantic rules, VM frames, and required regression tests.
 - [Executable examples](examples/README.md) — runnable programs for the implemented language subset.
 - [Bootstrap 0.3 specification](docs/LANGUAGE-0.1.md) — the exact syntax and binary format currently implemented.
 
