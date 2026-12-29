@@ -1,0 +1,38 @@
+#include "supy/stdlib.hpp"
+#include <cassert>
+#include <cstdint>
+#include <random>
+#include <string>
+#include <vector>
+int main(){
+ using namespace supy::stdlib;
+ assert(strings::trim("  SUPY \n")=="SUPY");
+ assert(strings::join(strings::split("a,b",','),"-")=="a-b");
+ assert(strings::replace_all("a-b-a","a","x")=="x-b-x");
+ assert(math::checked_add(20,22)==42 && math::gcd(18,12)==6);
+ assert(math::clamp(12,0,10)==10);
+ assert(statistics::mean({2,4,6}).value()==4.0);
+ assert(statistics::median({9,1,5}).value()==5.0);
+ assert(collections::contains(std::vector<int>{1,2},2));
+ assert(collections::unique_stable(std::vector<int>{1,1,2}).size()==2);
+ Option<int> some=7; assert(value_or_throw(some)==7);
+ auto good=Result<int>::ok(42); auto bad=Result<int>::err("failure");
+ assert(good.value()==42 && !bad.has_value() && bad.error()=="failure");
+ std::vector<std::uint8_t> raw{0,15,255}, decoded;
+ assert(bytes::to_hex(raw)=="000fff" && bytes::from_hex("000fff",decoded) && decoded==raw);
+ assert(!bytes::from_hex("0xz",decoded));
+ assert(encoding::valid_utf8("hello") && !encoding::valid_utf8(std::string("\xC0",1)));
+ assert(format::concat("SUPY ",42)=="SUPY 42");
+ assert(validation::identifier("_value9") && !validation::identifier("9value"));
+ assert(hash::fnv1a64("hello")==0xa430d84680aabd0bULL);
+ assert(numeric::parse_i64("-42").value()==-42 && !numeric::parse_i64("42x"));
+ assert(path::normalize("a/./b/../c")=="a/c");
+ std::vector<std::string> row; assert(csv::parse_row("a,\"b,c\",d",row) && row.size()==3 && row[1]=="b,c");
+ assert(!csv::parse_row("\"unfinished",row));
+ assert(json::escape("a\"b\n")=="a\\\"b\\n");
+ ByteBuffer buffer; buffer.write_u32(0x12345678); assert(buffer.read_u32().value()==0x12345678 && !buffer.read_u32());
+ assert(regex::full_match("abc[12]","abc\\[[0-9]+\\]"));
+ assert(time::unix_millis()>0);
+ std::mt19937_64 rng(123); auto id=uuid::v4(rng); assert(id.size()==36 && id[14]=='4');
+ assert(sql::placeholders("VALUES (",3).text=="VALUES (?, ?, ?" && sql::valid_identifier("student_1") && !sql::valid_identifier("x;DROP"));
+}
