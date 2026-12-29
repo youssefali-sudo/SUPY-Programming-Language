@@ -1,0 +1,4 @@
+let greeting = "Hello from SUPY!"
+let answer = 42
+say(greeting)
+say(answer)
