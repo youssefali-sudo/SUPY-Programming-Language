@@ -1,5 +1,6 @@
 #include "supy/core/diagnostic.hpp"
 #include <algorithm>
+#include <utility>
 namespace supy {
 void DiagnosticBag::add(Diagnostic diagnostic) { diagnostics_.push_back(std::move(diagnostic)); }
 void DiagnosticBag::error(std::string code, std::string message, SourceSpan span) {
