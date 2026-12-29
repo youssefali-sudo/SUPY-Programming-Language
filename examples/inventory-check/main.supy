@@ -1,0 +1,43 @@
+# SUPY Inventory Check
+# Demonstrates variables, integer arithmetic, assignment, while, and if/else.
+
+let notebooks = 18
+let pens = 7
+let folders = 12
+let total_items = notebooks + pens + folders
+
+say("=== INVENTORY SUMMARY ===")
+say("Notebooks:")
+say(notebooks)
+say("Pens:")
+say(pens)
+say("Folders:")
+say(folders)
+say("Total items:")
+say(total_items)
+
+if notebooks < 10 {
+    say("Alert: notebooks need restocking")
+} else {
+    say("Notebooks: stock is OK")
+}
+
+if pens < 10 {
+    say("Alert: pens need restocking")
+} else {
+    say("Pens: stock is OK")
+}
+
+if folders < 10 {
+    say("Alert: folders need restocking")
+} else {
+    say("Folders: stock is OK")
+}
+
+let inspected = 0
+while inspected < 3 {
+    say("Inventory category inspected")
+    inspected = inspected + 1
+}
+
+say("Inventory check complete")
