@@ -8,18 +8,30 @@ void SemanticAnalyzer::analyze(const Program& program) {
     using Scope = std::unordered_map<std::string, ValueType>;
     std::unordered_map<std::string, ValueType> function_types;
     std::unordered_map<std::string, const Statement*> functions;
+    const auto quick_type = [&](const auto& self,const Expression& e)->ValueType {
+        switch(e.kind) {
+            case Expression::Kind::Integer: return ValueType::Integer;
+            case Expression::Kind::String: return ValueType::String;
+            case Expression::Kind::Boolean: return ValueType::Boolean;
+            case Expression::Kind::Length: return e.left && self(self,*e.left)==ValueType::String ? ValueType::Integer : ValueType::Unknown;
+            case Expression::Kind::Add: {
+                if(!e.left||!e.right) return ValueType::Unknown;
+                const auto l=self(self,*e.left),r=self(self,*e.right);
+                return l==r && (l==ValueType::Integer||l==ValueType::String) ? l : ValueType::Unknown;
+            }
+            case Expression::Kind::Equal:
+            case Expression::Kind::Less:
+            case Expression::Kind::Greater: return ValueType::Boolean;
+            default: return ValueType::Unknown;
+        }
+    };
     for (const auto& s : program.statements) {
         if (s.kind != Statement::Kind::Function) continue;
         if (functions.contains(s.name)) diagnostics_.error("E3011", "duplicate function '" + s.name + "'", s.span);
         else functions.emplace(s.name, &s);
         for (const auto& item : s.function_body) {
             if (item.kind == Statement::Kind::Return && item.expression) {
-                switch (item.expression->kind) {
-                    case Expression::Kind::Integer: function_types[s.name] = ValueType::Integer; break;
-                    case Expression::Kind::String: function_types[s.name] = ValueType::String; break;
-                    case Expression::Kind::Boolean: function_types[s.name] = ValueType::Boolean; break;
-                    default: break;
-                }
+                function_types[s.name] = quick_type(quick_type,*item.expression);
                 break;
             }
         }
