@@ -53,6 +53,15 @@ void execute(const std::vector<Instruction>& code) {
                 stack.emplace_back(left + right);
                 break;
             }
+            case Op::StringLength: {
+                const auto value = pop();
+                const auto* string_value = std::get_if<std::string>(&value);
+                if (!string_value) throw Error("STRING_LENGTH expects a string operand");
+                if (string_value->size() > static_cast<std::size_t>(std::numeric_limits<std::int64_t>::max()))
+                    throw Error("string length exceeds integer range");
+                stack.emplace_back(static_cast<std::int64_t>(string_value->size()));
+                break;
+            }
             case Op::AddInt: {
                 const auto right_value = pop();
                 const auto left_value = pop();

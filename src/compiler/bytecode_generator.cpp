@@ -16,6 +16,11 @@ void compile_expression(const Expression& expression, std::vector<Instruction>& 
         case Expression::Kind::Name:
             code.push_back({Op::Load, expression.string_value});
             return;
+        case Expression::Kind::Length:
+            if (!expression.left) throw Error("incomplete len expression");
+            compile_expression(*expression.left, code);
+            code.push_back({Op::StringLength, {}});
+            return;
         case Expression::Kind::Add:
             if (!expression.left || !expression.right)
                 throw Error("incomplete addition expression");

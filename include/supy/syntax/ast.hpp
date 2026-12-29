@@ -8,7 +8,7 @@
 namespace supy {
 enum class ValueType { Unknown, Integer, String };
 struct Expression {
-    enum class Kind { String, Integer, Name, Add };
+    enum class Kind { String, Integer, Name, Add, Length };
     Kind kind{Kind::String};
     SourceSpan span{};
     std::string string_value;
