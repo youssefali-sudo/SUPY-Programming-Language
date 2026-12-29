@@ -179,3 +179,13 @@ execute_process(COMMAND "${SUPYC}" check "${WORK}/function-no-return.supy" RESUL
 if(no_return EQUAL 0)
   message(FATAL_ERROR "SUPYC accepted a function without return")
 endif()
+
+file(WRITE "${WORK}/forward-functions.supy" "fn first() {\n return second() + 1\n}\nfn second() {\n return 9\n}\nsay(first())\n")
+execute_process(COMMAND "${SUPYC}" build "${WORK}/forward-functions.supy" RESULT_VARIABLE forward_build OUTPUT_QUIET ERROR_VARIABLE forward_build_error)
+if(NOT forward_build EQUAL 0)
+  message(FATAL_ERROR "Forward function call build failed: ${forward_build_error}")
+endif()
+execute_process(COMMAND "${SUPYC}" run "${WORK}/forward-functions.spb" RESULT_VARIABLE forward_run OUTPUT_VARIABLE forward_output ERROR_VARIABLE forward_run_error)
+if(NOT forward_run EQUAL 0 OR NOT forward_output STREQUAL "10\n")
+  message(FATAL_ERROR "Forward function call failed: [${forward_output}] ${forward_run_error}")
+endif()
