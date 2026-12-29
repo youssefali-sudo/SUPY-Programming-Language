@@ -58,7 +58,9 @@ void SemanticAnalyzer::analyze(const Program& program) {
         for(const auto& s:statements) {
             const auto t=s.expression?infer(infer,*s.expression):ValueType::Unknown;
             if(s.kind==Statement::Kind::Let) {
-                if(scopes.back().contains(s.name)) diagnostics_.error("E3002","variable '"+s.name+"' is already declared in this scope",s.span);
+                bool already_declared=false;
+                for(const auto& scope:scopes) if(scope.contains(s.name)) { already_declared=true; break; }
+                if(already_declared) diagnostics_.error("E3002","variable '"+s.name+"' is already declared in an enclosing scope",s.span);
                 else scopes.back().emplace(s.name,t);
             } else if(s.kind==Statement::Kind::Set) {
                 bool declared=false;
