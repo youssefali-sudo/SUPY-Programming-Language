@@ -41,7 +41,7 @@ if(NOT add_run EQUAL 0 OR NOT add_output STREQUAL "42\n")
   message(FATAL_ERROR "Checked integer addition failed: [${add_output}] ${add_run_error}")
 endif()
 
-file(WRITE "${WORK}/overflow.supy" "say(9223372036854775807 + 1)\\n")
+file(WRITE "${WORK}/overflow.supy" "say(9223372036854775807 + 1)\n")
 execute_process(COMMAND "${SUPYC}" build "${WORK}/overflow.supy" RESULT_VARIABLE overflow_build OUTPUT_QUIET ERROR_VARIABLE overflow_build_error)
 if(NOT overflow_build EQUAL 0)
   message(FATAL_ERROR "Overflow fixture should compile: ${overflow_build_error}")
