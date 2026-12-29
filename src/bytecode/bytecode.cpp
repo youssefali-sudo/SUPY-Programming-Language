@@ -93,6 +93,7 @@ std::vector<std::uint8_t> encode(const std::vector<Instruction>& code) {
             case Op::Concat:
             case Op::Print:
             case Op::AddInt:
+            case Op::StringLength:
             case Op::Halt:
                 break;
         }
