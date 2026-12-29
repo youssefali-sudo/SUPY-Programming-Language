@@ -15,14 +15,30 @@ add_library(supy_foundation STATIC
 )
 target_include_directories(supy_foundation PUBLIC include)
 
+add_library(supy_runtime STATIC
+    src/bytecode/bytecode.cpp
+    src/vm/vm.cpp
+)
+target_include_directories(supy_runtime PUBLIC include)
+
+add_library(supy_compiler STATIC
+    src/compiler/bytecode_generator.cpp
+)
+target_include_directories(supy_compiler PUBLIC include)
+target_link_libraries(supy_compiler PUBLIC supy_foundation supy_runtime)
+
 add_executable(supyc src/main.cpp)
-target_link_libraries(supyc PRIVATE supy_foundation)
+target_link_libraries(supyc PRIVATE supy_foundation supy_runtime supy_compiler)
 if(MSVC)
     target_compile_options(supyc PRIVATE /W4 /permissive-)
     target_compile_options(supy_foundation PRIVATE /W4 /permissive-)
+    target_compile_options(supy_runtime PRIVATE /W4 /permissive-)
+    target_compile_options(supy_compiler PRIVATE /W4 /permissive-)
 else()
     target_compile_options(supyc PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
     target_compile_options(supy_foundation PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(supy_runtime PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
+    target_compile_options(supy_compiler PRIVATE -Wall -Wextra -Wpedantic -Wconversion -Wshadow)
 endif()
 
 enable_testing()

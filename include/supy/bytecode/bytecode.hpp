@@ -1,0 +1,25 @@
+#pragma once
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace supy {
+inline constexpr std::uint16_t kVersion = 1;
+inline constexpr std::uint32_t kMaxFileBytes = 64U * 1024U * 1024U;
+inline constexpr std::uint32_t kMaxStringBytes = 16U * 1024U * 1024U;
+inline constexpr std::uint32_t kMaxInstructions = 1U * 1024U * 1024U;
+
+enum class Op : std::uint8_t {
+    PushString = 1, PushInt = 2, Load = 3, Store = 4,
+    Concat = 5, Print = 6, AddInt = 7, Halt = 255
+};
+
+struct Instruction {
+    Op op;
+    std::string text;
+    std::int64_t number{0};
+};
+
+[[nodiscard]] std::vector<std::uint8_t> encode(const std::vector<Instruction>& code);
+[[nodiscard]] std::vector<Instruction> decode(const std::vector<std::uint8_t>& bytes);
+}
