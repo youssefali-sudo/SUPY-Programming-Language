@@ -40,7 +40,7 @@ int main() {
     assert(bad_diagnostics.has_errors());
     assert(!bad_tokens.empty());
 
-    supy::SourceText parse_source(10, "parse.supy", "let a = 7\\nsay(a + \\"ok\\")\\n");
+    supy::SourceText parse_source(10, "parse.supy", "let a = 7\nsay(a + \"ok\")\n");
     supy::DiagnosticBag parse_diagnostics;
     const auto parse_tokens = supy::Lexer(parse_source, parse_diagnostics).scan();
     const auto program = supy::Parser(parse_source, parse_tokens, parse_diagnostics).parse();
