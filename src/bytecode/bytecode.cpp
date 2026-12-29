@@ -69,6 +69,12 @@ private:
 std::vector<std::uint8_t> encode(const std::vector<Instruction>& code) {
     if (code.empty() || code.size() > kMaxInstructions)
         throw Error("invalid instruction count");
+    if (code.back().op != Op::Halt)
+        throw Error("bytecode must end with HALT");
+    for (std::size_t index = 0; index + 1 < code.size(); ++index) {
+        if (code[index].op == Op::Halt)
+            throw Error("HALT is only valid as the final instruction");
+    }
     std::vector<std::uint8_t> bytes{'S', 'U', 'P', 'Y'};
     write_u16(bytes, kVersion);
     write_u16(bytes, 0);
