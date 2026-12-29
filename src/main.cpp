@@ -16,6 +16,7 @@
 
 namespace fs = std::filesystem;
 namespace supy {
+class Error : public std::runtime_error { public: using std::runtime_error::runtime_error; };
 constexpr std::uint16_t kVersion=1;
 constexpr std::uint32_t kMaxFileBytes=64U*1024U*1024U, kMaxStringBytes=16U*1024U*1024U, kMaxInstructions=1U*1024U*1024U;
 constexpr std::size_t kMaxSourceBytes=8U*1024U*1024U;
