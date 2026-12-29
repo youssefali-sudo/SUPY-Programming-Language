@@ -100,10 +100,12 @@ Program Parser::parse() {
             if(kind(position_)!=TokenKind::Identifier) { report("E2003","expected a variable name",span(position_)); return false; }
             s.name=std::string(text(position_)); advance();
             if(kind(position_)!=TokenKind::Equal) report("E2004","expected '=' after variable name",span(position_)); else advance();
+        } else if(kind(position_)==TokenKind::Identifier && kind(position_+1)==TokenKind::Equal) {
+            s.kind=Statement::Kind::Set; s.name=std::string(text(position_)); advance(); advance();
         } else if(kind(position_)==TokenKind::Identifier && (text(position_)=="say" || text(position_)=="print")) {
             advance(); s.kind=Statement::Kind::Say;
             if(kind(position_)!=TokenKind::LeftParen) report("E2005","expected '(' after say",span(position_)); else advance();
-        } else { report("E2006","expected let, say(expression), if, or while",span(position_)); return false; }
+        } else { report("E2006","expected let, assignment, say(expression), if, or while",span(position_)); return false; }
         s.expression=expression();
         if(s.kind==Statement::Kind::Say) { if(kind(position_)!=TokenKind::RightParen) report("E2007","expected ')' after expression",span(position_)); else advance(); }
         if(kind(position_)!=TokenKind::Newline && kind(position_)!=TokenKind::RightBrace && kind(position_)!=TokenKind::EndOfFile) {
