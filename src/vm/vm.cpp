@@ -48,7 +48,7 @@ void execute(const std::vector<Instruction>& code) {
             case Op::Concat: {
                 const auto right = show(pop());
                 const auto left = show(pop());
-                if (left.size() > kMaxStringBytes - right.size())
+                if (right.size() > kMaxStringBytes || left.size() > kMaxStringBytes - right.size())
                     throw Error("concatenated string too large");
                 stack.emplace_back(left + right);
                 break;
