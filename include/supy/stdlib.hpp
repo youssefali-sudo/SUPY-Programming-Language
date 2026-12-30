@@ -3,10 +3,13 @@
 // from SUPY source; language-level module bindings are a separate milestone.
 #include "supy/stdlib/bytes.hpp"
 #include "supy/stdlib/collections.hpp"
+#include "supy/stdlib/css.hpp"
 #include "supy/stdlib/csv.hpp"
 #include "supy/stdlib/encoding.hpp"
 #include "supy/stdlib/format.hpp"
 #include "supy/stdlib/hash.hpp"
+#include "supy/stdlib/html.hpp"
+#include "supy/stdlib/javascript.hpp"
 #include "supy/stdlib/json.hpp"
 #include "supy/stdlib/math.hpp"
 #include "supy/stdlib/numeric.hpp"
