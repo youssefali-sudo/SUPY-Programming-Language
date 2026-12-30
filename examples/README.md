@@ -8,6 +8,7 @@ These examples use only syntax implemented by the current bootstrap compiler. Th
 | [grade-summary](grade-summary/main.supy) | Functions, return values, comparisons, strings |
 | [text-report](text-report/main.supy) | String concatenation and `len()` |
 | [countdown](countdown/main.supy) | Mutable state and while loops |
+| [stdlib-imports](stdlib-imports/main.supy) | Explicit imports and native standard-library calls |
 
 ## Run an example
 
