@@ -1,0 +1,22 @@
+if(NOT EXISTS "${SOURCE}")
+  message(FATAL_ERROR "Source does not exist: ${SOURCE}")
+endif()
+file(MAKE_DIRECTORY "${WORK}")
+set(local_source "${WORK}/main.supy")
+configure_file("${SOURCE}" "${local_source}" COPYONLY)
+set(bin "${WORK}/main.spb")
+execute_process(COMMAND "${SUPYC}" check "${local_source}"
+  RESULT_VARIABLE check_rc ERROR_VARIABLE check_err)
+if(NOT check_rc EQUAL 0)
+  message(FATAL_ERROR "Semantic check failed: ${check_err}")
+endif()
+execute_process(COMMAND "${SUPYC}" build "${local_source}"
+  RESULT_VARIABLE build_rc ERROR_VARIABLE build_err)
+if(NOT build_rc EQUAL 0)
+  message(FATAL_ERROR "Compilation failed: ${build_err}")
+endif()
+execute_process(COMMAND "${SUPYC}" run "${bin}"
+  RESULT_VARIABLE run_rc OUTPUT_VARIABLE run_out ERROR_VARIABLE run_err)
+if(run_rc EQUAL 0)
+  message(FATAL_ERROR "Expected runtime failure, but program succeeded: ${run_out}")
+endif()
