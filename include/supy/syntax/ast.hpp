@@ -7,7 +7,7 @@
 namespace supy {
 enum class ValueType { Unknown, Integer, String, Boolean };
 struct Expression {
- enum class Kind { String, Integer, Boolean, Name, Add, Length, Equal, Less, Greater, Call };
+ enum class Kind { String, Integer, Boolean, Name, Add, Subtract, Multiply, Divide, Modulo, Negate, Length, Equal, Less, Greater, Call };
  Kind kind{Kind::String}; SourceSpan span{}; std::string string_value;
  std::int64_t integer_value{0}; bool boolean_value{false};
  mutable ValueType inferred_type{ValueType::Unknown};
