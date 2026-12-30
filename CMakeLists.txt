@@ -116,3 +116,16 @@ add_test(NAME supy_function_parameters_example COMMAND ${CMAKE_COMMAND}
 9
 "
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
+add_test(NAME supy_stdlib_imports_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/stdlib-imports/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/stdlib-imports-test
+    "-DEXPECTED=SUPY
+supy lang
+6
+2048
+true
+true
+"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
