@@ -110,7 +110,7 @@ The planned SQL integration will use parameterized queries and established datab
 
 ## C++ standard-library foundation
 
-Twenty header-only C++ modules are available under `include/supy/stdlib/`, with the umbrella header `supy/stdlib.hpp`: strings, checked integer math (addition, subtraction, multiplication, division, modulo, absolute value and exponentiation), statistics, collections, option, result, bytes, UTF-8 validation, formatting, validation, FNV-1a hashing, numeric parsing, lexical paths, CSV row parsing, JSON string escaping, byte buffers, regular expressions, system time, UUID v4 generation with caller-supplied RNG, and safe SQL placeholder construction. These are C++ library APIs for the compiler/runtime; **they are not yet importable from `.supy` programs**. Language-level imports and VM bindings remain separate roadmap work. `supy_stdlib_tests` covers the public helpers.
+Twenty-three header-only C++ modules are available under `include/supy/stdlib/`, with the umbrella header `supy/stdlib.hpp`: strings, checked integer math (addition, subtraction, multiplication, division, modulo, absolute value and exponentiation), statistics, collections, option, result, bytes, UTF-8 validation, formatting, validation, FNV-1a hashing, numeric parsing, lexical paths, CSV row parsing, JSON string escaping, byte buffers, regular expressions, system time, UUID v4 generation with caller-supplied RNG, safe SQL query construction with typed bound-parameter values, HTML text escaping, CSS declaration validation, and JavaScript string-literal encoding. These are C++ library APIs for the compiler/runtime; **they are not yet importable from `.supy` programs**. Language-level imports and VM bindings remain separate roadmap work. `supy_stdlib_tests` covers the public helpers.
 
 - [C++ standard-library foundation](docs/STANDARD-LIBRARY-FOUNDATION.md) — catalog and integration boundaries for twenty C++ modules.
 
@@ -118,7 +118,8 @@ Twenty header-only C++ modules are available under `include/supy/stdlib/`, with 
 
 - [2,000-file architecture plan](docs/ARCHITECTURE-2000.md) — subsystem boundaries, file-growth rules and delivery tracks.
 - [Type-system design](docs/TYPE-SYSTEM-DESIGN.md) — proposed types, inference and conversion rules.
-- [SQL integration design](docs/SQL-DESIGN.md) — parameterized queries, driver boundaries and database security requirements.
+- [SQL integration design](docs/SQL-DESIGN.md) — typed query builder, parameterized values, driver boundaries and database security requirements.
+- [Frontend interoperability design](docs/FRONTEND-DESIGN.md) — HTML, CSS and JavaScript output helpers and the planned source-language integration.
 - [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md) — compiler/runtime delivery tracks and explicit implementation status.
 - [Testing strategy](docs/TESTING-STRATEGY.md) — unit, integration, bytecode robustness and release-gate coverage.
 - [Function parameters and call-frame ABI](docs/FUNCTION-PARAMETERS-ABI.md) — the v2 calling convention, semantic rules, VM frames, and required regression tests.
@@ -147,8 +148,8 @@ Twenty header-only C++ modules are available under `include/supy/stdlib/`, with 
 
 ### Phase 2 — Ecosystem
 - [ ] Standard library and package manager
-- [ ] SQL integration and database connectors
-- [ ] HTTP/server and web framework
+- [ ] SQLite/PostgreSQL execution drivers and SUPY-source SQL integration
+- [ ] HTML/CSS/JavaScript source modules, DOM bridge and HTTP/web framework
 - [ ] Editor tooling, formatter, language server, debugger
 - [ ] Build the official SUPY website using SUPY as capabilities mature
 - [ ] Stable release process and binary distribution
