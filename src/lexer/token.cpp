@@ -16,6 +16,7 @@ std::string_view token_kind_name(TokenKind kind) noexcept {
         case TokenKind::RightBrace: return "}";
         case TokenKind::LeftParen: return "(";
         case TokenKind::RightParen: return ")";
+        case TokenKind::Comma: return ",";
         case TokenKind::Plus: return "+";
         case TokenKind::Minus: return "-";
         case TokenKind::Star: return "*";
