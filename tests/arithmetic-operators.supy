@@ -1,0 +1,7 @@
+# SUPY arithmetic precedence and runtime safety
+say(2 + 3 * 4)
+say((2 + 3) * 4)
+say(20 - 6 / 2)
+say(17 % 5)
+say(-7 + 10)
+say(2 * 3 + 4 * 5)
