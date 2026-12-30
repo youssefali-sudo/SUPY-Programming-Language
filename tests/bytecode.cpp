@@ -111,5 +111,35 @@ int main() {
     });
     assert(rejects([&] { (void)supy::decode(duplicate_function); }));
 
+    const auto parameterized = supy::encode({
+        {supy::Op::Jump, {}, 6},
+        {supy::Op::Function, "add", 2},
+        {supy::Op::Store, "$fn$add$right"},
+        {supy::Op::Store, "$fn$add$left"},
+        {supy::Op::PushInt, {}, 0},
+        {supy::Op::Return, {}},
+        {supy::Op::Call, "add", 2},
+        {supy::Op::Halt, {}}
+    });
+    const auto parameterized_decoded = supy::decode(parameterized);
+    assert(parameterized_decoded[1].number == 2);
+    assert(parameterized_decoded[6].number == 2);
+
+    const auto wrong_call_arity = supy::encode({
+        {supy::Op::Function, "add", 2},
+        {supy::Op::Store, "$fn$add$right"},
+        {supy::Op::Store, "$fn$add$left"},
+        {supy::Op::Call, "add", 1},
+        {supy::Op::Halt, {}}
+    });
+    assert(rejects([&] { (void)supy::decode(wrong_call_arity); }));
+
+    const auto missing_parameter_store = supy::encode({
+        {supy::Op::Function, "add", 1},
+        {supy::Op::PushInt, {}, 1},
+        {supy::Op::Halt, {}}
+    });
+    assert(rejects([&] { (void)supy::decode(missing_parameter_store); }));
+
     return 0;
 }
