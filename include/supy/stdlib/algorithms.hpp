@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <iterator>
+#include <functional>
 #include <vector>
 namespace supy::stdlib::algorithms {
 template<class Range,class Compare=std::less<>>
