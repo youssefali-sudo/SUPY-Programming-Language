@@ -34,6 +34,7 @@ std::vector<Token> Lexer::scan() {
             case '(': ++pos; emit(TokenKind::LeftParen, begin, pos); continue;
             case ')': ++pos; emit(TokenKind::RightParen, begin, pos); continue;
             case ',': ++pos; emit(TokenKind::Comma, begin, pos); continue;
+            case '.': ++pos; emit(TokenKind::Dot, begin, pos); continue;
             case '+': ++pos; emit(TokenKind::Plus, begin, pos); continue;
             default: break;
         }
