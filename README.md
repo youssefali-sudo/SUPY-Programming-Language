@@ -7,7 +7,7 @@
     <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/network/members"><img src="https://img.shields.io/github/forks/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&logo=git&color=0f766e" alt="Forks"></a>
     <a href="https://github.com/youssefali-sudo/SUPY-Programming-Language/actions/workflows/ci.yml"><img src="https://github.com/youssefali-sudo/SUPY-Programming-Language/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/youssefali-sudo/SUPY-Programming-Language?style=for-the-badge&color=7c3aed" alt="Apache 2.0"></a>
-    <img src="https://img.shields.io/badge/status-bootstrap%200.3-orange?style=for-the-badge" alt="Bootstrap 0.3">
+    <img src="https://img.shields.io/badge/status-bootstrap%200.3-orange?style=for-the-badge" alt="Bootstrap 0.4">
     <img src="https://img.shields.io/badge/C%2B%2B-20-00599C?style=for-the-badge&logo=cplusplus" alt="C++20">
   </p>
   <p><em>Simple syntax. Native ambitions. Open source.</em></p>
@@ -27,7 +27,7 @@ The repository currently contains the first executable compiler/VM slice. The mo
 
 - C++20 command-line compiler named `supyc`.
 - Lexer and parser for a small statement-based syntax.
-- Variables, signed 64-bit integers, strings, booleans, concatenation, checked integer addition, `len(string)`, integer comparisons (`<`, `<=`, `>`, `>=`), equality/inequality (`==`, `!=`), `if / else` blocks, bounded `while` loops, variable assignment, zero-argument functions, return values, and output.
+- Variables, signed 64-bit integers, strings, booleans, concatenation, checked integer addition, `len(string)`, integer comparisons (`<`, `<=`, `>`, `>=`), equality/inequality (`==`, `!=`), unary integer negation, boolean `not`, `if / else` blocks, bounded `while` loops, variable assignment, zero-argument functions, return values, and output.
 - SUPY bytecode files using the `.spb` extension.
 - A bytecode reader that validates the signature, version, flags, opcode set, operand lengths, instruction count, file limits, trailing data, and HALT instruction.
 - A small stack-based virtual machine in the separate `supy_runtime` library.
