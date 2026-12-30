@@ -47,6 +47,7 @@ std::vector<Token> Lexer::scan() {
             case '(': ++pos; emit(TokenKind::LeftParen, begin, pos); continue;
             case ')': ++pos; emit(TokenKind::RightParen, begin, pos); continue;
             case '+': ++pos; emit(TokenKind::Plus, begin, pos); continue;
+            case '-': if (pos + 1 >= input.size() || !((input[pos + 1] >= '0') && (input[pos + 1] <= '9'))) { ++pos; emit(TokenKind::Minus, begin, pos); continue; } break;
             default: break;
         }
         if (c == '"') {
