@@ -3,6 +3,7 @@
 #include <string>
 #include <string_view>
 #include <cctype>
+#include <utility>
 namespace supy::stdlib::ini {
 using Section=std::map<std::string,std::string>;
 using Document=std::map<std::string,Section>;
