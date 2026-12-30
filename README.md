@@ -123,6 +123,7 @@ Twenty header-only C++ modules are available under `include/supy/stdlib/`, with 
 - [Testing strategy](docs/TESTING-STRATEGY.md) — unit, integration, bytecode robustness and release-gate coverage.
 - [Function parameters and call-frame ABI](docs/FUNCTION-PARAMETERS-ABI.md) — the v2 calling convention, semantic rules, VM frames, and required regression tests.
 - [Executable examples](examples/README.md) — runnable programs for the implemented language subset.
+- [SUPY calculator](examples/calculator/main.supy) — arithmetic, precedence, and grouped expressions.
 - [Bootstrap 0.3 specification](docs/LANGUAGE-0.1.md) — the exact syntax and binary format currently implemented.
 
 ## Two-phase roadmap
