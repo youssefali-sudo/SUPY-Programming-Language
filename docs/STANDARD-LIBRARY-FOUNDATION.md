@@ -1,6 +1,6 @@
 # SUPY C++ Standard-Library Foundation
 
-This milestone adds thirty small, dependency-light C++20 modules under `include/supy/stdlib/`. Include the complete set with:
+This milestone adds thirty-five small, dependency-light C++20 modules under `include/supy/stdlib/`. Include the complete set with:
 
 ```cpp
 #include "supy/stdlib.hpp"
@@ -38,6 +38,11 @@ This milestone adds thirty small, dependency-light C++20 modules under `include/
 | matrix | Matrix, multiply, determinant | Fixed-size matrix basics; bounds-checked indexing. |
 | ini | parse, get | Small INI subset; duplicate keys and malformed lines are rejected. |
 | cli | parse, Arguments | Parses positional values and --key value / --key=value options. |
+| base64 | encode, decode | Strict RFC 4648 standard alphabet; rejects malformed padding and leaves output unchanged on failure. |
+| crc32 | checksum | CRC-32/ISO-HDLC for corruption detection, not cryptographic integrity. |
+| endian | to_big_u16/u32, from_big_u16/u32 | Explicit big-endian integer conversion. |
+| duration | seconds, minutes, to_seconds | Checked millisecond duration conversions. |
+| RingBuffer | push, pop, front, clear | Fixed-capacity FIFO; push fails rather than overwriting unread entries. |
 
 ## Integration status
 
