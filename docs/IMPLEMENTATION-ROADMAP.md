@@ -23,7 +23,7 @@ This roadmap separates implemented behavior from engineering work that remains. 
 - [ ] Function parameters and arity diagnostics.
 - [ ] Explicit function return types and complete type checking.
 - [ ] Operator precedence, unary operators and richer boolean logic.
-- [ ] Collections, iteration and standard-library modules.
+- [x] C++ standard-library foundation (30 header-only modules); native `.supy` imports remain future work.
 
 ### Track B — runtime integrity
 - [x] Bytecode size, string size and instruction-count bounds.
