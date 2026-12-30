@@ -117,6 +117,13 @@ add_test(NAME supy_function_parameters_example COMMAND ${CMAKE_COMMAND}
 "
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
 
+add_test(NAME supy_calculator_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/calculator/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/calculator-test
+    "-DEXPECTED=26\n14\n120\n3\n2\n32\n-28\n"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
 add_test(NAME supy_stdlib_imports_example COMMAND ${CMAKE_COMMAND}
     -DSUPYC=$<TARGET_FILE:supyc>
     -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/stdlib-imports/main.supy
