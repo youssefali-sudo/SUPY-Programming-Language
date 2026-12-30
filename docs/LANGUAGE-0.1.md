@@ -40,7 +40,7 @@ Supported values and expressions:
 - Variable references and `len(string)` (UTF-8 byte length).
 - Unary `-` for integer expressions; overflow on negating the minimum signed 64-bit value is rejected.
 - `not` for boolean expressions.
-- `+` for two integers or two strings; `-`, `*`, `/`, and `%` for integer arithmetic. Multiplication, division, and modulo bind more tightly than addition and subtraction. Integer overflow and division by zero are rejected.
+- `+` for two integers or two strings; `-`, `*`, `/`, and `%` for integer arithmetic. Parenthesized expressions are supported. Multiplication, division, and modulo bind more tightly than addition and subtraction. Integer overflow and division by zero are rejected.
 - `==` and `!=` for values of the same type.
 - `<`, `<=`, `>`, and `>=` for integer operands only.
 
