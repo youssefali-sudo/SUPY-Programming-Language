@@ -47,4 +47,22 @@ int main(){
  assert(time::unix_millis()>0);
  std::mt19937_64 rng(123); auto id=uuid::v4(rng); assert(id.size()==36 && id[14]=='4');
  assert(sql::placeholders("VALUES (",3).text=="VALUES (?, ?, ?" && sql::valid_identifier("student_1") && !sql::valid_identifier("x;DROP"));
+ assert(sql::placeholders("VALUES (",2).parameter_count()==2);
+ assert(sql::valid_qualified_identifier("school.students") && !sql::valid_qualified_identifier("students;DROP"));
+ auto query=sql::Query::select({"id","name"},"school.students");
+ query.where_equal("age",std::int64_t{17}).where_equal("active",true).limit(25);
+ auto prepared=query.build();
+ assert(prepared.text=="SELECT id, name FROM school.students WHERE age = ? AND active = ? LIMIT 25");
+ assert(prepared.parameter_count()==2);
+ assert(std::get<std::int64_t>(prepared.parameters[0])==17 && std::get<bool>(prepared.parameters[1]));
+ bool bad_sql_identifier=false;
+ try { (void)sql::Query::select({"id; DROP TABLE students"},"students"); }
+ catch(const std::invalid_argument&) { bad_sql_identifier=true; }
+ assert(bad_sql_identifier);
+ assert(html::escape("<SUPY & \"web\">")== "&lt;SUPY &amp; &quot;web&quot;&gt;");
+ assert(html::element("p","Hello <SUPY>")=="<p>Hello &lt;SUPY&gt;</p>");
+ assert(css::declaration("color","#123456")=="color: #123456;");
+ assert(!css::safe_value("red; background: url(https://example.invalid)"));
+ assert(javascript::string_literal("a\"b\\n")=="\"a\\\"b\\\\n\"");
+ assert(javascript::const_string("greeting","Hello")=="const greeting = \"Hello\";");
 }
