@@ -26,6 +26,25 @@ std::vector<std::uint8_t> valid_program() {
 }
 
 int main() {
+    const auto arithmetic_code = supy::encode({
+        {supy::Op::PushInt, {}, 20},
+        {supy::Op::PushInt, {}, 3},
+        {supy::Op::SubInt, {}},
+        {supy::Op::PushInt, {}, 4},
+        {supy::Op::MulInt, {}},
+        {supy::Op::PushInt, {}, 2},
+        {supy::Op::DivInt, {}},
+        {supy::Op::PushInt, {}, 3},
+        {supy::Op::ModInt, {}},
+        {supy::Op::Halt, {}}
+    });
+    const auto arithmetic_decoded = supy::decode(arithmetic_code);
+    assert(arithmetic_decoded.size() == 10);
+    assert(arithmetic_decoded[2].op == supy::Op::SubInt);
+    assert(arithmetic_decoded[4].op == supy::Op::MulInt);
+    assert(arithmetic_decoded[6].op == supy::Op::DivInt);
+    assert(arithmetic_decoded[8].op == supy::Op::ModInt);
+
     const auto original = valid_program();
     const auto decoded = supy::decode(original);
     assert(decoded.size() == 2);
