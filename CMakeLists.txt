@@ -106,6 +106,13 @@ add_test(NAME supy_arithmetic_operators COMMAND ${CMAKE_COMMAND}
     "-DEXPECTED=14\n20\n17\n2\n3\n26\n"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
 
+add_test(NAME supy_calculator_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/calculator/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/calculator-example-test
+    "-DEXPECTED=29\n19\n120\n4\n4\n58\n"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
 add_test(NAME supy_division_by_zero_rejected COMMAND ${CMAKE_COMMAND}
     -DSUPYC=$<TARGET_FILE:supyc>
     -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/division-by-zero.supy
