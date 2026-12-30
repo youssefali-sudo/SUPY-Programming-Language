@@ -2,6 +2,7 @@
 #include <cctype>
 #include <string>
 #include <string_view>
+#include <utility>
 namespace supy::stdlib::url {
 inline std::string encode_component(std::string_view input) {
     constexpr char hex[]="0123456789ABCDEF";
