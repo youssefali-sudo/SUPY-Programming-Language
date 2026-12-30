@@ -106,6 +106,17 @@ add_test(NAME supy_arithmetic_operators COMMAND ${CMAKE_COMMAND}
     "-DEXPECTED=14\n20\n17\n2\n3\n26\n"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
 
+add_test(NAME supy_division_by_zero_rejected COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/division-by-zero.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/division-by-zero-test
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/expect-runtime-error.cmake)
+add_test(NAME supy_integer_overflow_rejected COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/integer-overflow.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/integer-overflow-test
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/expect-runtime-error.cmake)
+
 add_executable(supy_bytecode_tests tests/bytecode.cpp)
 target_link_libraries(supy_bytecode_tests PRIVATE supy_runtime)
 add_test(NAME supy_bytecode_tests COMMAND supy_bytecode_tests)
