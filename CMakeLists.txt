@@ -96,7 +96,7 @@ add_test(NAME supy_comparison_operators COMMAND ${CMAKE_COMMAND}
     -DSUPYC=$<TARGET_FILE:supyc>
     -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/comparison-operators.supy
     -DWORK=${CMAKE_CURRENT_BINARY_DIR}/comparison-operators-test
-    "-DEXPECTED=less-equal\ngreater-equal\nnot-equal\nstring-not-equal\n"
+    "-DEXPECTED=less-equal\ngreater-equal\nnot-equal\nstring-not-equal\n-7\nlogical-not\n"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
 
 add_executable(supy_bytecode_tests tests/bytecode.cpp)
