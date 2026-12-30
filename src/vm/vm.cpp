@@ -1,6 +1,14 @@
 #include "supy/vm/vm.hpp"
 #include "supy/core/error.hpp"
+#include "supy/stdlib/strings.hpp"
+#include "supy/stdlib/math.hpp"
+#include "supy/stdlib/numeric.hpp"
+#include "supy/stdlib/encoding.hpp"
+#include "supy/stdlib/validation.hpp"
+#include "supy/stdlib/time.hpp"
+#include "supy/stdlib/hash.hpp"
 #include <iostream>
+#include <bit>
 #include <limits>
 #include <string>
 #include <unordered_map>
@@ -63,12 +71,47 @@ void execute(const std::vector<Instruction>& code){
    case Op::JumpIfFalse:{const auto v=pop();const auto* b=std::get_if<bool>(&v);if(!b)throw Error("JUMP_IF_FALSE expects boolean");if(!*b){ip=static_cast<std::size_t>(x.number);continue;}break;}
    case Op::Jump:ip=static_cast<std::size_t>(x.number);continue;
    case Op::Call:{
-    const auto target=functions.find(x.text);if(target==functions.end())throw Error("undefined function: "+x.text);
-    if(x.number<0||static_cast<std::uint64_t>(x.number)!=target->second.arity)throw Error("function argument count mismatch");
-    const auto argc=static_cast<std::size_t>(target->second.arity);
+    const auto argc=static_cast<std::size_t>(x.number);
     if(stack.size()<argc)throw Error("not enough arguments on VM stack");
-    if(frames.size()>=256)throw Error("maximum function call depth exceeded");
-    frames.push_back(Frame{{},ip+1,stack.size()-argc});ip=target->second.entry;continue;
+    const auto target=functions.find(x.text);
+    if(target!=functions.end()) {
+     if(argc!=target->second.arity)throw Error("function argument count mismatch");
+     if(frames.size()>=256)throw Error("maximum function call depth exceeded");
+     frames.push_back(Frame{{},ip+1,stack.size()-argc});ip=target->second.entry;continue;
+    }
+    std::vector<Value> args(argc);
+    for(std::size_t i=argc;i>0;--i)args[i-1]=pop();
+    const auto string_arg=[&](std::size_t index)->const std::string& {
+     if(index>=args.size())throw Error("native argument index out of range");
+     const auto* value=std::get_if<std::string>(&args[index]);
+     if(!value)throw Error("native function expected a string argument");
+     return *value;
+    };
+    const auto integer_arg=[&](std::size_t index)->std::int64_t {
+     if(index>=args.size())throw Error("native argument index out of range");
+     const auto* value=std::get_if<std::int64_t>(&args[index]);
+     if(!value)throw Error("native function expected an integer argument");
+     return *value;
+    };
+    if(x.text=="strings.trim") stack.emplace_back(stdlib::strings::trim(string_arg(0)));
+    else if(x.text=="strings.replace_all") stack.emplace_back(stdlib::strings::replace_all(string_arg(0),string_arg(1),string_arg(2)));
+    else if(x.text=="math.gcd") {
+     const auto left=integer_arg(0),right=integer_arg(1);
+     if(left<0||right<0)throw Error("math.gcd expects non-negative integers");
+     stack.emplace_back(static_cast<std::int64_t>(stdlib::math::gcd(static_cast<std::uint64_t>(left),static_cast<std::uint64_t>(right))));
+    }
+    else if(x.text=="numeric.parse_i64") {
+     const auto parsed=stdlib::numeric::parse_i64(string_arg(0));
+     if(!parsed)throw Error("numeric.parse_i64: invalid signed 64-bit integer");
+     stack.emplace_back(*parsed);
+    }
+    else if(x.text=="encoding.valid_utf8") stack.emplace_back(stdlib::encoding::valid_utf8(string_arg(0)));
+    else if(x.text=="validation.identifier") stack.emplace_back(stdlib::validation::identifier(string_arg(0)));
+    else if(x.text=="validation.ascii_digits") stack.emplace_back(stdlib::validation::ascii_digits(string_arg(0)));
+    else if(x.text=="time.unix_millis") stack.emplace_back(stdlib::time::unix_millis());
+    else if(x.text=="hash.fnv1a64") stack.emplace_back(std::bit_cast<std::int64_t>(stdlib::hash::fnv1a64(string_arg(0))));
+    else throw Error("undefined function: "+x.text);
+    break;
    }
    case Op::Return:{
     if(frames.size()==1)throw Error("RETURN outside function call");
