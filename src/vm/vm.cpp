@@ -61,7 +61,8 @@ void execute(const std::vector<Instruction>& code){
     break;
    }
    case Op::Equal:{const auto r=pop(),l=pop();if(l.index()!=r.index())throw Error("EQUAL expects operands of the same type");stack.emplace_back(l==r);break;}
-   case Op::LessInt:case Op::GreaterInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("integer comparison expects integer operands");stack.emplace_back(x.op==Op::LessInt?*l<*r:*l>*r);break;}
+   case Op::NotEqual:{const auto r=pop(),l=pop();if(l.index()!=r.index())throw Error("NOT_EQUAL expects operands of the same type");stack.emplace_back(l!=r);break;}
+   case Op::LessInt:case Op::LessEqualInt:case Op::GreaterInt:case Op::GreaterEqualInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("integer comparison expects integer operands");stack.emplace_back(x.op==Op::LessInt?*l<*r:(x.op==Op::LessEqualInt?*l<=*r:(x.op==Op::GreaterInt?*l>*r:*l>=*r)));break;}
    case Op::JumpIfFalse:{const auto v=pop();const auto* b=std::get_if<bool>(&v);if(!b)throw Error("JUMP_IF_FALSE expects boolean");if(!*b){ip=static_cast<std::size_t>(x.number);continue;}break;}
    case Op::Jump:ip=static_cast<std::size_t>(x.number);continue;
    case Op::Call:{const auto target=functions.find(x.text);if(target==functions.end())throw Error("undefined function: "+x.text);if(returns.size()>=kMaxInstructions)throw Error("function call depth exceeded");returns.push_back(ip+1);ip=target->second;continue;}
