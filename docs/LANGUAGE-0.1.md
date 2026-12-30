@@ -1,4 +1,4 @@
-# SUPY Bootstrap Specification 0.3
+# SUPY Bootstrap Specification 0.4
 
 This document describes the implemented bootstrap language subset. The binary container remains version 1; new opcodes are backward-compatible additions to the instruction set, while older readers may reject bytecode containing them.
 
@@ -40,7 +40,7 @@ Supported values and expressions:
 - Variable references and `len(string)` (UTF-8 byte length).
 - Unary `-` for integer expressions; overflow on negating the minimum signed 64-bit value is rejected.
 - `not` for boolean expressions.
-- `+` for two integers or two strings.
+- `+` for two integers or two strings; `-`, `*`, `/`, and `%` for integer arithmetic. Multiplication, division, and modulo bind more tightly than addition and subtraction. Integer overflow and division by zero are rejected.
 - `==` and `!=` for values of the same type.
 - `<`, `<=`, `>`, and `>=` for integer operands only.
 
