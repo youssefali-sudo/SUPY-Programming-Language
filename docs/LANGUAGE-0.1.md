@@ -38,7 +38,9 @@ Supported values and expressions:
 - Signed 64-bit decimal integers.
 - Boolean literals `true` and `false`.
 - Variable references and `len(string)` (UTF-8 byte length).
-- `+` for two integers or two strings.
+- `+` for two integers or two strings; `-`, `*`, `/`, and `%` for signed 64-bit integer arithmetic.
+- Parenthesized expressions and conventional arithmetic precedence (`*`, `/`, `%` before `+` and `-`). Unary `-` negates an integer.
+- Integer overflow, division by zero, and the `INT64_MIN / -1` edge case are rejected at runtime.
 - `==` for values of the same type.
 - `<` and `>` for integer operands only.
 
