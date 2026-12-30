@@ -39,10 +39,10 @@ Supported values and expressions:
 - Boolean literals `true` and `false`.
 - Variable references and `len(string)` (UTF-8 byte length).
 - `+` for two integers or two strings.
-- `==` for values of the same type.
-- `<` and `>` for integer operands only.
+- `==` and `!=` for values of the same type.
+- `<`, `<=`, `>`, and `>=` for integer operands only.
 
-Variables declared inside an if/else branch are scoped to that branch. The condition of an if or while statement must have boolean type. The VM enforces an instruction-step limit per program execution to bound runaway loops. The current grammar intentionally has no `<=`, `>=`, `!=`, `and`, or `or` operators.
+Variables declared inside an if/else branch are scoped to that branch. The condition of an if or while statement must have boolean type. The VM enforces an instruction-step limit per program execution to bound runaway loops. The current grammar does not yet include logical `and` / `or` operators.
 
 ## Binary format
 
