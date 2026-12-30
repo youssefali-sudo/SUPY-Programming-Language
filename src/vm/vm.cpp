@@ -45,6 +45,31 @@ void execute(const std::vector<Instruction>& code){
     if((*right>0&&*left>std::numeric_limits<std::int64_t>::max()-*right)||(*right<0&&*left<std::numeric_limits<std::int64_t>::min()-*right))throw Error("integer addition overflow");
     stack.emplace_back(*left+*right);break;
    }
+   case Op::SubInt:case Op::MulInt:case Op::DivInt:case Op::ModInt:{
+    const auto rv=pop(),lv=pop();
+    const auto* right=std::get_if<std::int64_t>(&rv);
+    const auto* left=std::get_if<std::int64_t>(&lv);
+    if(!left||!right)throw Error("integer arithmetic expects integer operands");
+    const auto min=std::numeric_limits<std::int64_t>::min();
+    const auto max=std::numeric_limits<std::int64_t>::max();
+    if(x.op==Op::SubInt){
+     if((*right<0&&*left>max+*right)||(*right>0&&*left<min+*right))throw Error("integer subtraction overflow");
+     stack.emplace_back(*left-*right);
+    } else if(x.op==Op::MulInt){
+     if(*left>0){if((*right>0&&*left>max/ *right)||(*right<0&&*right<min/ *left))throw Error("integer multiplication overflow");}
+     else if(*left<0){if((*right>0&&*left<min/ *right)||(*right<0&&*right<max/ *left))throw Error("integer multiplication overflow");}
+     stack.emplace_back(*left * *right);
+    } else if(x.op==Op::DivInt){
+     if(*right==0)throw Error("integer division by zero");
+     if(*left==min&&*right==-1)throw Error("integer division overflow");
+     stack.emplace_back(*left / *right);
+    } else {
+     if(*right==0)throw Error("integer modulo by zero");
+     if(*left==min&&*right==-1)stack.emplace_back(std::int64_t{0});
+     else stack.emplace_back(*left % *right);
+    }
+    break;
+   }
    case Op::AddDynamic:{
     const auto rv=pop(),lv=pop();
     if(const auto* integer_left=std::get_if<std::int64_t>(&lv)){
