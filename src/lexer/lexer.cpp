@@ -27,8 +27,21 @@ std::vector<Token> Lexer::scan() {
                 if (pos < input.size() && input[pos] == '=') { ++pos; emit(TokenKind::EqualEqual, begin, pos); }
                 else emit(TokenKind::Equal, begin, pos);
                 continue;
-            case '<': ++pos; emit(TokenKind::Less, begin, pos); continue;
-            case '>': ++pos; emit(TokenKind::Greater, begin, pos); continue;
+            case '!':
+                ++pos;
+                if (pos < input.size() && input[pos] == '=') { ++pos; emit(TokenKind::NotEqual, begin, pos); }
+                else { report("E1005", "expected '=' after '!'", begin, pos); emit(TokenKind::Invalid, begin, pos); }
+                continue;
+            case '<':
+                ++pos;
+                if (pos < input.size() && input[pos] == '=') { ++pos; emit(TokenKind::LessEqual, begin, pos); }
+                else emit(TokenKind::Less, begin, pos);
+                continue;
+            case '>':
+                ++pos;
+                if (pos < input.size() && input[pos] == '=') { ++pos; emit(TokenKind::GreaterEqual, begin, pos); }
+                else emit(TokenKind::Greater, begin, pos);
+                continue;
             case '{': ++pos; emit(TokenKind::LeftBrace, begin, pos); continue;
             case '}': ++pos; emit(TokenKind::RightBrace, begin, pos); continue;
             case '(': ++pos; emit(TokenKind::LeftParen, begin, pos); continue;
