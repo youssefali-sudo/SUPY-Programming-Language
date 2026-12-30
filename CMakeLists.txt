@@ -99,6 +99,13 @@ add_test(NAME supy_comparison_operators COMMAND ${CMAKE_COMMAND}
     "-DEXPECTED=less-equal\ngreater-equal\nnot-equal\nstring-not-equal\n-7\nlogical-not\n"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
 
+add_test(NAME supy_arithmetic_operators COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/arithmetic-operators.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/arithmetic-operators-test
+    "-DEXPECTED=14\n20\n17\n2\n3\n26\n"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
 add_executable(supy_bytecode_tests tests/bytecode.cpp)
 target_link_libraries(supy_bytecode_tests PRIVATE supy_runtime)
 add_test(NAME supy_bytecode_tests COMMAND supy_bytecode_tests)
