@@ -1,0 +1,15 @@
+fn add(left, right) {
+    return left + right
+}
+
+fn double(value) {
+    return add(value, value)
+}
+
+fn combine(base, extra) {
+    return double(base) + extra
+}
+
+say(add(19, 23))
+say(double(5))
+say(combine(5, 7))
