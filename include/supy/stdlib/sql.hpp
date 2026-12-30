@@ -59,6 +59,7 @@ public:
     }
     Query& where_equal(std::string_view column, Value value) {
         if (!valid_qualified_identifier(column)) throw std::invalid_argument("invalid SQL column identifier");
+        if (has_limit_) throw std::logic_error("WHERE cannot be appended after LIMIT");
         text_ += has_where_ ? " AND " : " WHERE ";
         text_ += column;
         text_ += " = ?";
@@ -67,9 +68,11 @@ public:
         return *this;
     }
     Query& limit(std::size_t count) {
+        if (has_limit_) throw std::logic_error("SQL LIMIT is already set");
         if (count > 1000000) throw std::out_of_range("SQL result limit exceeds safety cap");
         text_ += " LIMIT ";
         text_ += std::to_string(count);
+        has_limit_ = true;
         return *this;
     }
     [[nodiscard]] PreparedQuery build() const { return PreparedQuery{text_, parameters_}; }
@@ -78,5 +81,6 @@ private:
     std::string text_;
     std::vector<Value> parameters_;
     bool has_where_{false};
+    bool has_limit_{false};
 };
 }
