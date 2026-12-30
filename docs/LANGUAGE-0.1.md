@@ -1,6 +1,6 @@
 # SUPY Bootstrap Specification 0.4
 
-This document describes the implemented bootstrap language subset. The binary container remains version 1; new opcodes are backward-compatible additions to the instruction set, while older readers may reject bytecode containing them.
+This document describes the implemented bootstrap language subset. The binary container is version 2. Version 2 adds explicit function arity to FUNCTION and CALL operands; version 1 bytecode is rejected by this reader.
 
 ## Syntax
 
@@ -48,10 +48,10 @@ Variables declared inside an if/else branch are scoped to that branch. The condi
 
 ## Binary format
 
-A .spb file contains ASCII SUPY, little-endian u16 version 1, u16 flags (must be zero), u32 instruction count, then opcode-tagged operands. String operands use u32 byte length plus UTF-8 bytes; integer operands use 64-bit little-endian two's complement. Boolean operands use one byte (0 or 1); jump operands use a u32 absolute instruction index. Function markers and calls carry length-prefixed function names; calls transfer control to the matching function body, and return restores the caller instruction pointer while preserving the returned value. The dynamic-add opcode preserves integer or string values when a function's return type cannot be inferred statically.
+A .spb file contains ASCII SUPY, little-endian u16 version 2, u16 flags (must be zero), u32 instruction count, then opcode-tagged operands. String operands use u32 byte length plus UTF-8 bytes; integer operands use 64-bit little-endian two's complement. Boolean operands use one byte (0 or 1); jump operands use a u32 absolute instruction index. FUNCTION and CALL carry a length-prefixed name followed by a u32 arity. The verifier checks that each function has its declared number of parameter-binding STORE instructions and that every call matches the declared arity. Calls preserve arguments on the operand stack, bind parameters in reverse order, and create an isolated frame with a local variable map and return address. RETURN restores the caller's stack base and pushes exactly one result. The dynamic-add opcode preserves integer or string values when a function's return type cannot be inferred statically.
 
 The VM validates the signature, version, flags, opcode set, operand lengths, instruction count, file limits, trailing data, HALT placement, boolean encodings, and every jump target before execution.
 
 ## Not implemented yet
 
-Function parameters, closures, static type declarations, SQL, native compilation, imports, concurrency, filesystem/process/network APIs, and sandboxing are not part of this bootstrap.
+Closures, static type declarations, SQL, native compilation, imports, concurrency, filesystem/process/network APIs, and sandboxing are not part of this bootstrap.
