@@ -30,8 +30,8 @@ Supported statements:
 - `if condition { ... }` with optional `else { ... }`; nested blocks are supported.
 - `while condition { ... }`; the body repeats while the boolean condition is true.
 - `name = expression` updates a previously declared variable without changing its type.
-- `fn name() { ... }` declares a top-level zero-argument function.
-- `return expression` returns one value from a function; calls use `name()` inside expressions.
+- `fn name(param1, param2) { ... }` declares a top-level function with positional parameters.
+- `return expression` returns one value from a function; calls use `name(arg1, arg2)` inside expressions.
 
 Supported values and expressions:
 - UTF-8 strings with escapes `\\`, `\"`, `\n`, `\r`, and `\t`.
