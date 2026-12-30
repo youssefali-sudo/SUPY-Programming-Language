@@ -48,7 +48,6 @@ This roadmap separates implemented behavior from engineering work that remains. 
 - [x] C++ prepared-query value model, validated identifiers, typed bindings, equality filters and capped LIMIT builder.
 - [ ] SQL grammar and typed query AST for `.supy` source.
 - [ ] SQLite prepared-statement driver and bound parameters only.
-- [ ] SQLite driver and transaction API.
 - [ ] PostgreSQL driver behind a separate interface.
 - [ ] Filesystem and network APIs with explicit capability boundaries.
 - [ ] Native backend evaluation and reproducible benchmarks.
