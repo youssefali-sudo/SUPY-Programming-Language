@@ -77,4 +77,33 @@ int main(){
  try { (void)javascript::const_string("class","bad"); }
  catch(const std::invalid_argument&) { reserved_js_name=true; }
  assert(reserved_js_name);
+ assert(url::encode_component("a b/c")=="a%20b%2Fc");
+ std::string decoded_url="unchanged";
+ assert(url::decode_component("a%20b%2Fc",decoded_url) && decoded_url=="a b/c");
+ assert(!url::decode_component("%Q0",decoded_url) && decoded_url=="a b/c");
+ auto blue=color::from_hex("#1234AB");
+ assert(blue && blue->r==0x12 && blue->g==0x34 && blue->b==0xAB && blue->a==255);
+ assert(!color::from_hex("#12XZAB"));
+ assert(units::celsius_to_fahrenheit(0).value()==32.0);
+ assert(units::km_to_miles(0).value()==0.0);
+ assert(!units::degrees_to_radians(std::numeric_limits<double>::infinity()));
+ auto ordered=algorithms::sorted_copy(std::vector<int>{3,1,2,1});
+ assert((ordered==std::vector<int>{1,1,2,3}));
+ assert((algorithms::sorted_unique(std::vector<int>{3,1,2,1})==std::vector<int>{1,2,3}));
+ assert(algorithms::count_if(ordered,[](int x){return x>1;})==2);
+ matrix::Matrix<2,2,double> ma{},mb{};
+ ma.at(0,0)=1; ma.at(0,1)=2; ma.at(1,0)=3; ma.at(1,1)=4;
+ mb.at(0,0)=2; mb.at(0,1)=0; mb.at(1,0)=1; mb.at(1,1)=2;
+ auto mc=matrix::multiply(ma,mb);
+ assert(mc.at(0,0)==4 && mc.at(1,1)==8);
+ assert(matrix::determinant(ma).value()==-2);
+ ini::Document config;
+ assert(ini::parse("[app]\\nname = SUPY\\nmode=dev\\n",config));
+ assert(ini::get(config,"app","name") && *ini::get(config,"app","name")=="SUPY");
+ auto old_config=config;
+ assert(!ini::parse("[app]\\nkey=1\\nkey=2",config) && config==old_config);
+ cli::Arguments parsed_args;
+ assert(cli::parse({"run","--mode","fast","--debug","--count=3"},parsed_args));
+ assert(parsed_args.positional.size()==1 && parsed_args.options.at("mode")=="fast");
+ assert(parsed_args.options.at("debug")=="true" && parsed_args.options.at("count")=="3");
 }
