@@ -76,8 +76,11 @@ void SemanticAnalyzer::analyze(const Program& program) {
                 case Expression::Kind::Integer: e.inferred_type=ValueType::Integer; return e.inferred_type;
                 case Expression::Kind::Boolean: e.inferred_type=ValueType::Boolean; return e.inferred_type;
                 case Expression::Kind::Name: {
+                    bool declared=false;
+                    for(auto it=scopes.rbegin();it!=scopes.rend();++it)
+                        if(it->contains(e.string_value)){declared=true;break;}
                     const auto t=lookup(e.string_value);
-                    if(t==ValueType::Unknown) diagnostics_.error("E3001","use of undeclared variable '"+e.string_value+"'",e.span);
+                    if(!declared) diagnostics_.error("E3001","use of undeclared variable '"+e.string_value+"'",e.span);
                     e.inferred_type=t; return t;
                 }
                 case Expression::Kind::Call: {
