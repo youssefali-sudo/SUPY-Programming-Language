@@ -1,6 +1,6 @@
 # Function Parameters and Call Frames
 
-**Status:** approved implementation specification for the next compiler/runtime milestone.  
+**Status:** implemented on `feature/function-parameters-v1`; cross-platform CI validation is pending.  
 **Target:** SUPY 0.2.  
 **Compatibility:** bytecode format version 2; version 1 remains readable only if a future compatibility layer is explicitly implemented. The first v2 release may reject v1 binaries with a clear version diagnostic.
 
