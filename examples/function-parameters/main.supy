@@ -1,0 +1,42 @@
+# Positional parameters, nested calls, and recursion in SUPY
+fn add(left, right) {
+    return left + right
+}
+
+fn difference(left, right) {
+    return left - right
+}
+
+fn double(value) {
+    return value * 2
+}
+
+fn combine(base, extra) {
+    return add(double(base), extra)
+}
+
+fn greet(name) {
+    return "Hello, " + name
+}
+
+fn next_value(value) {
+    let result = value + 1
+    return result
+}
+
+fn factorial(number) {
+    if number <= 1 {
+        return 1
+    } else {
+        return number * factorial(number - 1)
+    }
+}
+
+say(add(19, 23))
+say(difference(19, 4))
+say(combine(10, 7))
+say(add(add(1, 2), add(3, 4)))
+say(factorial(5))
+say(greet("SUPY"))
+say(next_value(4))
+say(next_value(9))
