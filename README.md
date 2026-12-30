@@ -27,7 +27,7 @@ The repository currently contains the first executable compiler/VM slice. The mo
 
 - C++20 command-line compiler named `supyc`.
 - Lexer and parser for a small statement-based syntax.
-- Variables, signed 64-bit integers, strings, booleans, concatenation, checked integer addition, `len(string)`, integer comparisons, equality, `if / else` blocks, bounded `while` loops, variable assignment, positional function parameters, nested calls, return values, and output.
+- Variables, signed 64-bit integers, strings, booleans, checked integer arithmetic (`+`, `-`, `*`, `/`, `%`), parentheses and operator precedence, `len(string)`, integer comparisons, equality, `if / else` blocks, bounded `while` loops, variable assignment, positional function parameters, nested calls, return values, and output.
 - SUPY bytecode files using the `.spb` extension.
 - A bytecode reader that validates the signature, version, flags, opcode set, operand lengths, instruction count, file limits, trailing data, and HALT instruction.
 - A small stack-based virtual machine in the separate `supy_runtime` library.
