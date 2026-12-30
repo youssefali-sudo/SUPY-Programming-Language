@@ -14,6 +14,8 @@ void SemanticAnalyzer::analyze(const Program& program) {
             case Expression::Kind::String: return ValueType::String;
             case Expression::Kind::Boolean: return ValueType::Boolean;
             case Expression::Kind::Length: return e.left && self(self,*e.left)==ValueType::String ? ValueType::Integer : ValueType::Unknown;
+            case Expression::Kind::Negate: return e.left && self(self,*e.left)==ValueType::Integer ? ValueType::Integer : ValueType::Unknown;
+            case Expression::Kind::Not: return e.left && self(self,*e.left)==ValueType::Boolean ? ValueType::Boolean : ValueType::Unknown;
             case Expression::Kind::Add: {
                 if(!e.left||!e.right) return ValueType::Unknown;
                 const auto l=self(self,*e.left),r=self(self,*e.right);
@@ -78,6 +80,18 @@ void SemanticAnalyzer::analyze(const Program& program) {
                     if(it==functions.end()) diagnostics_.error("E3012","call to undefined function '"+e.string_value+"'",e.span);
                     e.inferred_type=function_types.contains(e.string_value)?function_types[e.string_value]:ValueType::Unknown;
                     return e.inferred_type;
+                }
+                case Expression::Kind::Negate: {
+                    if(!e.left) return ValueType::Unknown;
+                    const auto t=recurse(recurse,*e.left);
+                    if(t!=ValueType::Integer && t!=ValueType::Unknown) diagnostics_.error("E3016","unary '-' expects an integer operand",e.span);
+                    e.inferred_type=t==ValueType::Unknown?ValueType::Unknown:ValueType::Integer; return e.inferred_type;
+                }
+                case Expression::Kind::Not: {
+                    if(!e.left) return ValueType::Unknown;
+                    const auto t=recurse(recurse,*e.left);
+                    if(t!=ValueType::Boolean && t!=ValueType::Unknown) diagnostics_.error("E3017","'not' expects a boolean operand",e.span);
+                    e.inferred_type=t==ValueType::Unknown?ValueType::Unknown:ValueType::Boolean; return e.inferred_type;
                 }
                 case Expression::Kind::Length: {
                     if(!e.left) return ValueType::Unknown;
