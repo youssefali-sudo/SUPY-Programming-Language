@@ -5,7 +5,7 @@ namespace supy {
 enum class TokenKind {
     Identifier, Integer, String,
     Equal, EqualEqual, NotEqual, Less, LessEqual, Greater, GreaterEqual, LeftBrace, RightBrace,
-    LeftParen, RightParen, Plus, Minus,
+    LeftParen, RightParen, Plus, Minus, Star, Slash, Percent,
     Newline, EndOfFile, Invalid
 };
 struct Token { TokenKind kind{TokenKind::Invalid}; SourceSpan span{}; };
