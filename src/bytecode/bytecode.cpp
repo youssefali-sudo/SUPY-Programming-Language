@@ -77,6 +77,12 @@ std::vector<Instruction> decode(const std::vector<std::uint8_t>& b){
   if(code[i].text.empty()||i+1>=code.size()||code[i].number<0||
     static_cast<std::uint64_t>(code[i].number)>UINT32_MAX||!function_names.insert(code[i].text).second)
    throw Error("invalid or duplicate function marker");
+  const auto arity=static_cast<std::size_t>(code[i].number);
+  if(arity>code.size()-i-1) throw Error("truncated function parameter binding prologue");
+  for(std::size_t parameter=1;parameter<=arity;++parameter) {
+   if(code[i+parameter].op!=Op::Store||code[i+parameter].text.empty())
+    throw Error("invalid function parameter binding prologue");
+  }
   function_arities.emplace(code[i].text,static_cast<std::uint32_t>(code[i].number));
  }
  for(const auto& x:code)if(x.op==Op::Call) {
