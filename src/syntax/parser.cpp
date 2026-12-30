@@ -18,6 +18,16 @@ Program Parser::parse() {
     std::function<std::unique_ptr<Expression>()> atom, expression;
     atom = [&]() -> std::unique_ptr<Expression> {
         const auto current = position_; const auto tk = kind(current);
+        if (tk == TokenKind::Identifier && text(current)=="not") {
+            advance(); auto operand=atom(); if(!operand) return {};
+            auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Not;
+            node->span={source_.id(),span(current).begin,operand->span.end}; node->left=std::move(operand); return node;
+        }
+        if (tk == TokenKind::Minus) {
+            advance(); auto operand=atom(); if(!operand) return {};
+            auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Negate;
+            node->span={source_.id(),span(current).begin,operand->span.end}; node->left=std::move(operand); return node;
+        }
         if (tk == TokenKind::String) {
             const auto raw = text(current); auto node = std::make_unique<Expression>();
             node->kind = Expression::Kind::String; node->span = span(current);
