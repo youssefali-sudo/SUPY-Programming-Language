@@ -2,6 +2,7 @@
 #include <array>
 #include <cstddef>
 #include <optional>
+#include <stdexcept>
 namespace supy::stdlib::matrix {
 template<std::size_t Rows,std::size_t Cols,class T=double>
 struct Matrix {
