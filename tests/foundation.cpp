@@ -110,5 +110,29 @@ int main() {
     const auto trailing_comma_tokens = supy::Lexer(trailing_comma_source, trailing_comma_diagnostics).scan();
     (void)supy::Parser(trailing_comma_source, trailing_comma_tokens, trailing_comma_diagnostics).parse();
     assert(trailing_comma_diagnostics.has_errors());
+
+    supy::SourceText semantic_calls_source(17, "semantic-calls.supy",
+        "fn add(a, b) { return a + b }\nsay(add(2, 3))\n");
+    supy::DiagnosticBag semantic_calls_diagnostics;
+    const auto semantic_calls_tokens = supy::Lexer(semantic_calls_source, semantic_calls_diagnostics).scan();
+    const auto semantic_calls_program = supy::Parser(semantic_calls_source, semantic_calls_tokens, semantic_calls_diagnostics).parse();
+    supy::SemanticAnalyzer(semantic_calls_diagnostics).analyze(semantic_calls_program);
+    assert(!semantic_calls_diagnostics.has_errors());
+
+    supy::SourceText wrong_arity_source(18, "wrong-arity.supy",
+        "fn add(a, b) { return a + b }\nsay(add(2))\n");
+    supy::DiagnosticBag wrong_arity_diagnostics;
+    const auto wrong_arity_tokens = supy::Lexer(wrong_arity_source, wrong_arity_diagnostics).scan();
+    const auto wrong_arity_program = supy::Parser(wrong_arity_source, wrong_arity_tokens, wrong_arity_diagnostics).parse();
+    supy::SemanticAnalyzer(wrong_arity_diagnostics).analyze(wrong_arity_program);
+    assert(wrong_arity_diagnostics.has_errors());
+
+    supy::SourceText duplicate_parameter_source(19, "duplicate-parameter.supy",
+        "fn bad(value, value) { return value }\nsay(bad(1, 2))\n");
+    supy::DiagnosticBag duplicate_parameter_diagnostics;
+    const auto duplicate_parameter_tokens = supy::Lexer(duplicate_parameter_source, duplicate_parameter_diagnostics).scan();
+    const auto duplicate_parameter_program = supy::Parser(duplicate_parameter_source, duplicate_parameter_tokens, duplicate_parameter_diagnostics).parse();
+    supy::SemanticAnalyzer(duplicate_parameter_diagnostics).analyze(duplicate_parameter_program);
+    assert(duplicate_parameter_diagnostics.has_errors());
     return 0;
 }
