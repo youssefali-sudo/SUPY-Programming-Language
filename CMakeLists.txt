@@ -92,6 +92,38 @@ Countdown complete
 "
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
 
+add_test(NAME supy_comparison_operators COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/comparison-operators.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/comparison-operators-test
+    "-DEXPECTED=less-equal\ngreater-equal\nnot-equal\nstring-not-equal\n-7\nlogical-not\n"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
+add_test(NAME supy_arithmetic_operators COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/arithmetic-operators.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/arithmetic-operators-test
+    "-DEXPECTED=14\n20\n17\n2\n3\n26\n"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
+add_test(NAME supy_calculator_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/calculator/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/calculator-example-test
+    "-DEXPECTED=29\n19\n120\n4\n4\n58\n"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
+add_test(NAME supy_division_by_zero_rejected COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/division-by-zero.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/division-by-zero-test
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/expect-runtime-error.cmake)
+add_test(NAME supy_integer_overflow_rejected COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/integer-overflow.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/integer-overflow-test
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/expect-runtime-error.cmake)
+
 add_executable(supy_bytecode_tests tests/bytecode.cpp)
 target_link_libraries(supy_bytecode_tests PRIVATE supy_runtime)
 add_test(NAME supy_bytecode_tests COMMAND supy_bytecode_tests)

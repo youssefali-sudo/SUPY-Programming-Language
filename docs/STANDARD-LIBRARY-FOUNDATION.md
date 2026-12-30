@@ -9,7 +9,7 @@ This milestone adds twenty small, dependency-light C++20 modules under `include/
 | Module | Initial API | Important boundary |
 |---|---|---|
 | strings | trim, split, join, replace_all | Operates on bytes; Unicode normalization is not provided. |
-| math | checked_add, clamp, gcd | Integer overflow is checked for addition. |
+| math | checked_add, checked_sub, checked_mul, checked_div, checked_mod, checked_abs, checked_pow, clamp, gcd | Integer overflow and zero division are checked; `INT64_MIN % -1` returns zero without invoking undefined behavior. |
 | statistics | mean, median | Empty input returns an empty optional. |
 | collections | contains, unique_stable | Stable uniqueness favors simplicity over large-input speed. |
 | option | Option, value_or_throw | Alias over C++ `std::optional`. |

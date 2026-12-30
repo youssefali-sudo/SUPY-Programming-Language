@@ -27,13 +27,30 @@ std::vector<Token> Lexer::scan() {
                 if (pos < input.size() && input[pos] == '=') { ++pos; emit(TokenKind::EqualEqual, begin, pos); }
                 else emit(TokenKind::Equal, begin, pos);
                 continue;
-            case '<': ++pos; emit(TokenKind::Less, begin, pos); continue;
-            case '>': ++pos; emit(TokenKind::Greater, begin, pos); continue;
+            case '!':
+                ++pos;
+                if (pos < input.size() && input[pos] == '=') { ++pos; emit(TokenKind::NotEqual, begin, pos); }
+                else { report("E1005", "expected '=' after '!'", begin, pos); emit(TokenKind::Invalid, begin, pos); }
+                continue;
+            case '<':
+                ++pos;
+                if (pos < input.size() && input[pos] == '=') { ++pos; emit(TokenKind::LessEqual, begin, pos); }
+                else emit(TokenKind::Less, begin, pos);
+                continue;
+            case '>':
+                ++pos;
+                if (pos < input.size() && input[pos] == '=') { ++pos; emit(TokenKind::GreaterEqual, begin, pos); }
+                else emit(TokenKind::Greater, begin, pos);
+                continue;
             case '{': ++pos; emit(TokenKind::LeftBrace, begin, pos); continue;
             case '}': ++pos; emit(TokenKind::RightBrace, begin, pos); continue;
             case '(': ++pos; emit(TokenKind::LeftParen, begin, pos); continue;
             case ')': ++pos; emit(TokenKind::RightParen, begin, pos); continue;
             case '+': ++pos; emit(TokenKind::Plus, begin, pos); continue;
+            case '-': ++pos; emit(TokenKind::Minus, begin, pos); continue;
+            case '*': ++pos; emit(TokenKind::Star, begin, pos); continue;
+            case '/': ++pos; emit(TokenKind::Slash, begin, pos); continue;
+            case '%': ++pos; emit(TokenKind::Percent, begin, pos); continue;
             default: break;
         }
         if (c == '"') {
@@ -57,8 +74,7 @@ std::vector<Token> Lexer::scan() {
         }
         const auto is_digit = [](char v) { return v >= '0' && v <= '9'; };
         const auto is_alpha = [](char v) { return (v >= 'a' && v <= 'z') || (v >= 'A' && v <= 'Z') || v == '_'; };
-        if (is_digit(c) || (c == '-' && pos + 1 < input.size() && is_digit(input[pos + 1]))) {
-            if (c == '-') ++pos;
+        if (is_digit(c)) {
             while (pos < input.size() && is_digit(input[pos])) ++pos;
             emit(TokenKind::Integer, begin, pos); continue;
         }

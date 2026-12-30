@@ -1,0 +1,10 @@
+# SUPY calculator example
+let first = 24
+let second = 5
+
+say(first + second)
+say(first - second)
+say(first * second)
+say(first / second)
+say(first % second)
+say((first + second) * 2)

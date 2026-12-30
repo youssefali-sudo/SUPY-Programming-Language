@@ -1,5 +1,7 @@
 #include "supy/stdlib.hpp"
 #include <cassert>
+#include <limits>
+#include <stdexcept>
 #include <cstdint>
 #include <random>
 #include <string>
@@ -9,7 +11,16 @@ int main(){
  assert(strings::trim("  SUPY \n")=="SUPY");
  assert(strings::join(strings::split("a,b",','),"-")=="a-b");
  assert(strings::replace_all("a-b-a","a","x")=="x-b-x");
- assert(math::checked_add(20,22)==42 && math::gcd(18,12)==6);
+ assert(math::checked_add(20,22)==42 && math::checked_sub(20,22)==-2);
+ assert(math::checked_mul(-7,6)==-42 && math::checked_div(-42,6)==-7);
+ assert(math::checked_mod(17,5)==2 && math::checked_mod(std::numeric_limits<std::int64_t>::min(),-1)==0);
+ assert(math::checked_abs(-9)==9 && math::checked_pow(3,4)==81 && math::checked_pow(7,0)==1);
+ assert(math::gcd(18,12)==6);
+ bool overflow=false; try { (void)math::checked_mul(std::numeric_limits<std::int64_t>::min(),-1); } catch(const std::overflow_error&) { overflow=true; } assert(overflow);
+ overflow=false; try { (void)math::checked_div(std::numeric_limits<std::int64_t>::min(),-1); } catch(const std::overflow_error&) { overflow=true; } assert(overflow);
+ overflow=false; try { (void)math::checked_abs(std::numeric_limits<std::int64_t>::min()); } catch(const std::overflow_error&) { overflow=true; } assert(overflow);
+ bool zero_division=false; try { (void)math::checked_div(1,0); } catch(const std::domain_error&) { zero_division=true; } assert(zero_division);
+ zero_division=false; try { (void)math::checked_mod(1,0); } catch(const std::domain_error&) { zero_division=true; } assert(zero_division);
  assert(math::clamp(12,0,10)==10);
  assert(statistics::mean({2,4,6}).value()==4.0);
  assert(statistics::median({9,1,5}).value()==5.0);

@@ -14,10 +14,31 @@ void compile_expression(const Expression& e,std::vector<Instruction>& c,const st
   case Expression::Kind::Name:c.push_back({Op::Load,scope+e.string_value});return;
   case Expression::Kind::Call:c.push_back({Op::Call,e.string_value});return;
   case Expression::Kind::Length:if(!e.left)throw Error("incomplete len expression");compile_expression(*e.left,c,scope);c.push_back({Op::StringLength,{}});return;
-  case Expression::Kind::Add:if(!e.left||!e.right)throw Error("incomplete addition expression");compile_expression(*e.left,c,scope);compile_expression(*e.right,c,scope);c.push_back({e.inferred_type==ValueType::Integer?Op::AddInt:(e.inferred_type==ValueType::String?Op::Concat:Op::AddDynamic),{}});return;
-  case Expression::Kind::Equal:case Expression::Kind::Less:case Expression::Kind::Greater:
-   if(!e.left||!e.right)throw Error("incomplete comparison");compile_expression(*e.left,c,scope);compile_expression(*e.right,c,scope);
-   c.push_back({e.kind==Expression::Kind::Equal?Op::Equal:(e.kind==Expression::Kind::Less?Op::LessInt:Op::GreaterInt),{}});return;
+  case Expression::Kind::Negate:if(!e.left)throw Error("incomplete unary negation");compile_expression(*e.left,c,scope);c.push_back({Op::NegateInt,{}});return;
+  case Expression::Kind::Not:if(!e.left)throw Error("incomplete logical not");compile_expression(*e.left,c,scope);c.push_back({Op::Not,{}});return;
+  case Expression::Kind::Subtract:
+  case Expression::Kind::Multiply:
+  case Expression::Kind::Divide:
+  case Expression::Kind::Modulo:
+  case Expression::Kind::Add: {
+   if(!e.left||!e.right)throw Error("incomplete addition expression");
+   compile_expression(*e.left,c,scope);
+   compile_expression(*e.right,c,scope);
+   const auto op=e.kind==Expression::Kind::Subtract?Op::SubInt:(e.kind==Expression::Kind::Multiply?Op::MulInt:(e.kind==Expression::Kind::Divide?Op::DivInt:(e.kind==Expression::Kind::Modulo?Op::ModInt:(e.inferred_type==ValueType::Integer?Op::AddInt:(e.inferred_type==ValueType::String?Op::Concat:Op::AddDynamic)))));
+   c.push_back({op,{}});return;
+  }
+  case Expression::Kind::Equal:
+  case Expression::Kind::NotEqual:
+  case Expression::Kind::Less:
+  case Expression::Kind::LessEqual:
+  case Expression::Kind::Greater:
+  case Expression::Kind::GreaterEqual: {
+   if(!e.left||!e.right)throw Error("incomplete comparison");
+   compile_expression(*e.left,c,scope);
+   compile_expression(*e.right,c,scope);
+   c.push_back({e.kind==Expression::Kind::Equal?Op::Equal:(e.kind==Expression::Kind::NotEqual?Op::NotEqual:(e.kind==Expression::Kind::Less?Op::LessInt:(e.kind==Expression::Kind::LessEqual?Op::LessEqualInt:(e.kind==Expression::Kind::Greater?Op::GreaterInt:Op::GreaterEqualInt)))),{}});
+   return;
+  }
  }
  throw Error("unsupported expression kind");
 }

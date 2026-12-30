@@ -1,0 +1,23 @@
+# SUPY comparison operators regression suite
+if 5 <= 5 {
+    say("less-equal")
+}
+
+if 9 >= 8 {
+    say("greater-equal")
+}
+
+if 4 != 5 {
+    say("not-equal")
+}
+
+if "supy" != "rust" {
+    say("string-not-equal")
+}
+
+let positive = 7
+say(-positive)
+
+if not false {
+    say("logical-not")
+}

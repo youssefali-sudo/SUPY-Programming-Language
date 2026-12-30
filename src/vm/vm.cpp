@@ -45,6 +45,31 @@ void execute(const std::vector<Instruction>& code){
     if((*right>0&&*left>std::numeric_limits<std::int64_t>::max()-*right)||(*right<0&&*left<std::numeric_limits<std::int64_t>::min()-*right))throw Error("integer addition overflow");
     stack.emplace_back(*left+*right);break;
    }
+   case Op::SubInt:case Op::MulInt:case Op::DivInt:case Op::ModInt:{
+    const auto rv=pop(),lv=pop();
+    const auto* right=std::get_if<std::int64_t>(&rv);
+    const auto* left=std::get_if<std::int64_t>(&lv);
+    if(!left||!right)throw Error("integer arithmetic expects integer operands");
+    const auto min=std::numeric_limits<std::int64_t>::min();
+    const auto max=std::numeric_limits<std::int64_t>::max();
+    if(x.op==Op::SubInt){
+     if((*right<0&&*left>max+*right)||(*right>0&&*left<min+*right))throw Error("integer subtraction overflow");
+     stack.emplace_back(*left-*right);
+    } else if(x.op==Op::MulInt){
+     if(*left>0){if((*right>0&&*left>max/ *right)||(*right<0&&*right<min/ *left))throw Error("integer multiplication overflow");}
+     else if(*left<0){if((*right>0&&*left<min/ *right)||(*right<0&&*right<max/ *left))throw Error("integer multiplication overflow");}
+     stack.emplace_back(*left * *right);
+    } else if(x.op==Op::DivInt){
+     if(*right==0)throw Error("integer division by zero");
+     if(*left==min&&*right==-1)throw Error("integer division overflow");
+     stack.emplace_back(*left / *right);
+    } else {
+     if(*right==0)throw Error("integer modulo by zero");
+     if(*left==min&&*right==-1)stack.emplace_back(std::int64_t{0});
+     else stack.emplace_back(*left % *right);
+    }
+    break;
+   }
    case Op::AddDynamic:{
     const auto rv=pop(),lv=pop();
     if(const auto* integer_left=std::get_if<std::int64_t>(&lv)){
@@ -60,8 +85,11 @@ void execute(const std::vector<Instruction>& code){
     } else throw Error("dynamic addition does not accept booleans");
     break;
    }
+   case Op::Not:{const auto v=pop();const auto* b=std::get_if<bool>(&v);if(!b)throw Error("NOT expects a boolean operand");stack.emplace_back(!*b);break;}
+   case Op::NegateInt:{const auto v=pop();const auto* n=std::get_if<std::int64_t>(&v);if(!n)throw Error("NEGATE_INT expects an integer operand");if(*n==std::numeric_limits<std::int64_t>::min())throw Error("integer negation overflow");stack.emplace_back(-*n);break;}
    case Op::Equal:{const auto r=pop(),l=pop();if(l.index()!=r.index())throw Error("EQUAL expects operands of the same type");stack.emplace_back(l==r);break;}
-   case Op::LessInt:case Op::GreaterInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("integer comparison expects integer operands");stack.emplace_back(x.op==Op::LessInt?*l<*r:*l>*r);break;}
+   case Op::NotEqual:{const auto r=pop(),l=pop();if(l.index()!=r.index())throw Error("NOT_EQUAL expects operands of the same type");stack.emplace_back(l!=r);break;}
+   case Op::LessInt:case Op::LessEqualInt:case Op::GreaterInt:case Op::GreaterEqualInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("integer comparison expects integer operands");stack.emplace_back(x.op==Op::LessInt?*l<*r:(x.op==Op::LessEqualInt?*l<=*r:(x.op==Op::GreaterInt?*l>*r:*l>=*r)));break;}
    case Op::JumpIfFalse:{const auto v=pop();const auto* b=std::get_if<bool>(&v);if(!b)throw Error("JUMP_IF_FALSE expects boolean");if(!*b){ip=static_cast<std::size_t>(x.number);continue;}break;}
    case Op::Jump:ip=static_cast<std::size_t>(x.number);continue;
    case Op::Call:{const auto target=functions.find(x.text);if(target==functions.end())throw Error("undefined function: "+x.text);if(returns.size()>=kMaxInstructions)throw Error("function call depth exceeded");returns.push_back(ip+1);ip=target->second;continue;}

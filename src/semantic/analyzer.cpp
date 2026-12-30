@@ -14,14 +14,24 @@ void SemanticAnalyzer::analyze(const Program& program) {
             case Expression::Kind::String: return ValueType::String;
             case Expression::Kind::Boolean: return ValueType::Boolean;
             case Expression::Kind::Length: return e.left && self(self,*e.left)==ValueType::String ? ValueType::Integer : ValueType::Unknown;
-            case Expression::Kind::Add: {
+            case Expression::Kind::Negate: return e.left && self(self,*e.left)==ValueType::Integer ? ValueType::Integer : ValueType::Unknown;
+            case Expression::Kind::Not: return e.left && self(self,*e.left)==ValueType::Boolean ? ValueType::Boolean : ValueType::Unknown;
+            case Expression::Kind::Add:
+            case Expression::Kind::Subtract:
+            case Expression::Kind::Multiply:
+            case Expression::Kind::Divide:
+            case Expression::Kind::Modulo: {
                 if(!e.left||!e.right) return ValueType::Unknown;
                 const auto l=self(self,*e.left),r=self(self,*e.right);
-                return l==r && (l==ValueType::Integer||l==ValueType::String) ? l : ValueType::Unknown;
+                if(e.kind==Expression::Kind::Add) return l==r && (l==ValueType::Integer||l==ValueType::String) ? l : ValueType::Unknown;
+                return l==ValueType::Integer && r==ValueType::Integer ? ValueType::Integer : ValueType::Unknown;
             }
             case Expression::Kind::Equal:
+            case Expression::Kind::NotEqual:
             case Expression::Kind::Less:
-            case Expression::Kind::Greater: return ValueType::Boolean;
+            case Expression::Kind::LessEqual:
+            case Expression::Kind::Greater:
+            case Expression::Kind::GreaterEqual: return ValueType::Boolean;
             case Expression::Kind::Call: {
                 const auto it=function_types.find(e.string_value);
                 return it==function_types.end()?ValueType::Unknown:it->second;
@@ -76,6 +86,18 @@ void SemanticAnalyzer::analyze(const Program& program) {
                     e.inferred_type=function_types.contains(e.string_value)?function_types[e.string_value]:ValueType::Unknown;
                     return e.inferred_type;
                 }
+                case Expression::Kind::Negate: {
+                    if(!e.left) return ValueType::Unknown;
+                    const auto t=recurse(recurse,*e.left);
+                    if(t!=ValueType::Integer && t!=ValueType::Unknown) diagnostics_.error("E3016","unary '-' expects an integer operand",e.span);
+                    e.inferred_type=t==ValueType::Unknown?ValueType::Unknown:ValueType::Integer; return e.inferred_type;
+                }
+                case Expression::Kind::Not: {
+                    if(!e.left) return ValueType::Unknown;
+                    const auto t=recurse(recurse,*e.left);
+                    if(t!=ValueType::Boolean && t!=ValueType::Unknown) diagnostics_.error("E3017","'not' expects a boolean operand",e.span);
+                    e.inferred_type=t==ValueType::Unknown?ValueType::Unknown:ValueType::Boolean; return e.inferred_type;
+                }
                 case Expression::Kind::Length: {
                     if(!e.left) return ValueType::Unknown;
                     const auto t=recurse(recurse,*e.left);
@@ -84,22 +106,29 @@ void SemanticAnalyzer::analyze(const Program& program) {
                     } else e.inferred_type=t==ValueType::Unknown?ValueType::Unknown:ValueType::Integer;
                     return e.inferred_type;
                 }
-                case Expression::Kind::Add: {
+                case Expression::Kind::Add:
+                case Expression::Kind::Subtract:
+                case Expression::Kind::Multiply:
+                case Expression::Kind::Divide:
+                case Expression::Kind::Modulo: {
                     if(!e.left||!e.right) return ValueType::Unknown;
                     const auto l=recurse(recurse,*e.left), r=recurse(recurse,*e.right);
                     if(l==ValueType::Unknown||r==ValueType::Unknown) e.inferred_type=ValueType::Unknown;
-                    else if(l!=r) { diagnostics_.error("E3003","operator '+' requires two values of the same type",e.span); e.inferred_type=ValueType::Unknown; }
-                    else if(l==ValueType::Boolean) { diagnostics_.error("E3005","operator '+' does not accept booleans",e.span); e.inferred_type=ValueType::Unknown; }
-                    else e.inferred_type=l;
+                    else if(e.kind==Expression::Kind::Add && l==r && (l==ValueType::Integer||l==ValueType::String)) e.inferred_type=l;
+                    else if(l==ValueType::Integer && r==ValueType::Integer) e.inferred_type=ValueType::Integer;
+                    else { diagnostics_.error("E3003","arithmetic operator requires integer operands (or two strings for '+')",e.span); e.inferred_type=ValueType::Unknown; }
                     return e.inferred_type;
                 }
                 case Expression::Kind::Equal:
+                case Expression::Kind::NotEqual:
                 case Expression::Kind::Less:
-                case Expression::Kind::Greater: {
+                case Expression::Kind::LessEqual:
+                case Expression::Kind::Greater:
+                case Expression::Kind::GreaterEqual: {
                     if(!e.left||!e.right) return ValueType::Unknown;
                     const auto l=recurse(recurse,*e.left), r=recurse(recurse,*e.right);
                     if(l!=ValueType::Unknown && r!=ValueType::Unknown) {
-                        const bool allowed=e.kind==Expression::Kind::Equal ? l==r : (l==ValueType::Integer && r==ValueType::Integer);
+                        const bool allowed=(e.kind==Expression::Kind::Equal || e.kind==Expression::Kind::NotEqual) ? l==r : (l==ValueType::Integer && r==ValueType::Integer);
                         if(!allowed) diagnostics_.error("E3006","comparison operands have incompatible types",e.span);
                     }
                     e.inferred_type=ValueType::Boolean; return e.inferred_type;
