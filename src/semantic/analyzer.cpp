@@ -94,12 +94,15 @@ void SemanticAnalyzer::analyze(const Program& program) {
                     return e.inferred_type;
                 }
                 case Expression::Kind::Equal:
+                case Expression::Kind::NotEqual:
                 case Expression::Kind::Less:
-                case Expression::Kind::Greater: {
+                case Expression::Kind::LessEqual:
+                case Expression::Kind::Greater:
+                case Expression::Kind::GreaterEqual: {
                     if(!e.left||!e.right) return ValueType::Unknown;
                     const auto l=recurse(recurse,*e.left), r=recurse(recurse,*e.right);
                     if(l!=ValueType::Unknown && r!=ValueType::Unknown) {
-                        const bool allowed=e.kind==Expression::Kind::Equal ? l==r : (l==ValueType::Integer && r==ValueType::Integer);
+                        const bool allowed=(e.kind==Expression::Kind::Equal || e.kind==Expression::Kind::NotEqual) ? l==r : (l==ValueType::Integer && r==ValueType::Integer);
                         if(!allowed) diagnostics_.error("E3006","comparison operands have incompatible types",e.span);
                     }
                     e.inferred_type=ValueType::Boolean; return e.inferred_type;
