@@ -25,7 +25,7 @@ void compile_expression(const Expression& e,std::vector<Instruction>& c,const st
 }
 void compile_statements(const std::vector<Statement>& ss,std::vector<Instruction>& c,const std::string& scope){
  for(const auto& s:ss){
-  if(s.kind==Statement::Kind::Function)continue;
+  if(s.kind==Statement::Kind::Function||s.kind==Statement::Kind::Import)continue;
   if(!s.expression)throw Error("statement has no expression");
   if(s.kind==Statement::Kind::If){
    compile_expression(*s.expression,c,scope);const auto jf=c.size();c.push_back({Op::JumpIfFalse,{},0});
