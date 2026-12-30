@@ -35,6 +35,15 @@ int main() {
     assert(tokens[3].kind == supy::TokenKind::Integer);
     assert(tokens.back().kind == supy::TokenKind::EndOfFile);
 
+    supy::SourceText arithmetic_lex_source(14, "arithmetic-lexer.supy", "let x = 12 - 3 * 2\\n");
+    supy::DiagnosticBag arithmetic_lex_diagnostics;
+    const auto arithmetic_tokens = supy::Lexer(arithmetic_lex_source, arithmetic_lex_diagnostics).scan();
+    assert(!arithmetic_lex_diagnostics.has_errors());
+    assert(arithmetic_tokens[4].kind == supy::TokenKind::Integer);
+    assert(arithmetic_tokens[5].kind == supy::TokenKind::Minus);
+    assert(arithmetic_tokens[6].kind == supy::TokenKind::Integer);
+    assert(arithmetic_tokens[7].kind == supy::TokenKind::Star);
+
     supy::SourceText bad_source(9, "bad.supy", "say(\"oops\n@)");
     supy::DiagnosticBag bad_diagnostics;
     const auto bad_tokens = supy::Lexer(bad_source, bad_diagnostics).scan();
