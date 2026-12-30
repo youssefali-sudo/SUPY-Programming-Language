@@ -92,6 +92,13 @@ Countdown complete
 "
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
 
+add_test(NAME supy_comparison_operators COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/comparison-operators.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/comparison-operators-test
+    "-DEXPECTED=less-equal\ngreater-equal\nnot-equal\nstring-not-equal\n"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
 add_executable(supy_bytecode_tests tests/bytecode.cpp)
 target_link_libraries(supy_bytecode_tests PRIVATE supy_runtime)
 add_test(NAME supy_bytecode_tests COMMAND supy_bytecode_tests)
