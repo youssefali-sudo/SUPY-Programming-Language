@@ -71,10 +71,10 @@ Program Parser::parse() {
             n->span={source_.id(),lhs->span.begin,rhs->span.end}; n->left=std::move(lhs); n->right=std::move(rhs); lhs=std::move(n);
         }
         const auto op=kind(position_);
-        if(op==TokenKind::EqualEqual || op==TokenKind::Less || op==TokenKind::Greater) {
+        if(op==TokenKind::EqualEqual || op==TokenKind::NotEqual || op==TokenKind::Less || op==TokenKind::LessEqual || op==TokenKind::Greater || op==TokenKind::GreaterEqual) {
             advance(); auto rhs=atom(); if(!lhs||!rhs) return {};
             auto n=std::make_unique<Expression>();
-            n->kind=op==TokenKind::EqualEqual?Expression::Kind::Equal:(op==TokenKind::Less?Expression::Kind::Less:Expression::Kind::Greater);
+            n->kind=op==TokenKind::EqualEqual?Expression::Kind::Equal:(op==TokenKind::NotEqual?Expression::Kind::NotEqual:(op==TokenKind::Less?Expression::Kind::Less:(op==TokenKind::LessEqual?Expression::Kind::LessEqual:(op==TokenKind::Greater?Expression::Kind::Greater:Expression::Kind::GreaterEqual))));
             n->span={source_.id(),lhs->span.begin,rhs->span.end}; n->left=std::move(lhs); n->right=std::move(rhs); lhs=std::move(n);
         }
         return lhs;
