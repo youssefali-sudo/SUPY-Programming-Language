@@ -30,7 +30,7 @@ int main() {
     supy::DiagnosticBag lex_diagnostics;
     const auto tokens = supy::Lexer(lex_source, lex_diagnostics).scan();
     assert(!lex_diagnostics.has_errors());
-    assert(tokens.size() == 11);
+    assert(tokens.size() == 12);
     assert(tokens.front().kind == supy::TokenKind::Identifier);
     assert(tokens[3].kind == supy::TokenKind::Integer);
     assert(tokens.back().kind == supy::TokenKind::EndOfFile);
@@ -39,10 +39,10 @@ int main() {
     supy::DiagnosticBag arithmetic_lex_diagnostics;
     const auto arithmetic_tokens = supy::Lexer(arithmetic_lex_source, arithmetic_lex_diagnostics).scan();
     assert(!arithmetic_lex_diagnostics.has_errors());
-    assert(arithmetic_tokens[4].kind == supy::TokenKind::Integer);
-    assert(arithmetic_tokens[5].kind == supy::TokenKind::Minus);
-    assert(arithmetic_tokens[6].kind == supy::TokenKind::Integer);
-    assert(arithmetic_tokens[7].kind == supy::TokenKind::Star);
+    assert(arithmetic_tokens[3].kind == supy::TokenKind::Integer);
+    assert(arithmetic_tokens[4].kind == supy::TokenKind::Minus);
+    assert(arithmetic_tokens[5].kind == supy::TokenKind::Integer);
+    assert(arithmetic_tokens[6].kind == supy::TokenKind::Star);
 
     supy::SourceText bad_source(9, "bad.supy", "say(\"oops\n@)");
     supy::DiagnosticBag bad_diagnostics;
