@@ -46,6 +46,10 @@ void SemanticAnalyzer::analyze(const Program& program) {
                 const auto l=self(self,*e.left),r=self(self,*e.right);
                 return l==r && (l==ValueType::Integer||l==ValueType::String) ? l : ValueType::Unknown;
             }
+            case Expression::Kind::Subtract: case Expression::Kind::Multiply:
+            case Expression::Kind::Divide: case Expression::Kind::Modulo:
+                return ValueType::Integer;
+            case Expression::Kind::Negate: return ValueType::Integer;
             case Expression::Kind::Equal:
             case Expression::Kind::Less:
             case Expression::Kind::Greater: return ValueType::Boolean;
@@ -146,6 +150,21 @@ void SemanticAnalyzer::analyze(const Program& program) {
                     else if(l==ValueType::Boolean) { diagnostics_.error("E3005","operator '+' does not accept booleans",e.span); e.inferred_type=ValueType::Unknown; }
                     else e.inferred_type=l;
                     return e.inferred_type;
+                }
+                case Expression::Kind::Subtract: case Expression::Kind::Multiply:
+                case Expression::Kind::Divide: case Expression::Kind::Modulo: {
+                    if(!e.left||!e.right) return ValueType::Unknown;
+                    const auto l=recurse(recurse,*e.left), r=recurse(recurse,*e.right);
+                    if((l!=ValueType::Integer&&l!=ValueType::Unknown)||(r!=ValueType::Integer&&r!=ValueType::Unknown))
+                        diagnostics_.error("E3030","arithmetic operators require integer operands",e.span);
+                    e.inferred_type=(l==ValueType::Integer&&r==ValueType::Integer)?ValueType::Integer:ValueType::Unknown;
+                    return e.inferred_type;
+                }
+                case Expression::Kind::Negate: {
+                    if(!e.left) return ValueType::Unknown;
+                    const auto t=recurse(recurse,*e.left);
+                    if(t!=ValueType::Integer&&t!=ValueType::Unknown) diagnostics_.error("E3031","unary '-' requires an integer operand",e.span);
+                    e.inferred_type=t; return t;
                 }
                 case Expression::Kind::Equal:
                 case Expression::Kind::Less:
