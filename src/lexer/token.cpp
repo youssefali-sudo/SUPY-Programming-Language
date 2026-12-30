@@ -16,6 +16,10 @@ std::string_view token_kind_name(TokenKind kind) noexcept {
         case TokenKind::Comma: return ",";
         case TokenKind::Dot: return ".";
         case TokenKind::Plus: return "+";
+        case TokenKind::Minus: return "-";
+        case TokenKind::Star: return "*";
+        case TokenKind::Slash: return "/";
+        case TokenKind::Percent: return "%";
         case TokenKind::Newline: return "newline";
         case TokenKind::EndOfFile: return "end of file";
         case TokenKind::Invalid: return "invalid token";

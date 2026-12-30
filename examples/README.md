@@ -9,6 +9,7 @@ These examples use only syntax implemented by the current bootstrap compiler. Th
 | [text-report](text-report/main.supy) | String concatenation and `len()` |
 | [countdown](countdown/main.supy) | Mutable state and while loops |
 | [stdlib-imports](stdlib-imports/main.supy) | Explicit imports and native standard-library calls |
+| [calculator](calculator/main.supy) | Functions, arithmetic precedence, parentheses, division, remainder |
 
 ## Run an example
 

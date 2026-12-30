@@ -36,6 +36,10 @@ std::vector<Token> Lexer::scan() {
             case ',': ++pos; emit(TokenKind::Comma, begin, pos); continue;
             case '.': ++pos; emit(TokenKind::Dot, begin, pos); continue;
             case '+': ++pos; emit(TokenKind::Plus, begin, pos); continue;
+            case '-': ++pos; emit(TokenKind::Minus, begin, pos); continue;
+            case '*': ++pos; emit(TokenKind::Star, begin, pos); continue;
+            case '/': ++pos; emit(TokenKind::Slash, begin, pos); continue;
+            case '%': ++pos; emit(TokenKind::Percent, begin, pos); continue;
             default: break;
         }
         if (c == '"') {
@@ -59,8 +63,7 @@ std::vector<Token> Lexer::scan() {
         }
         const auto is_digit = [](char v) { return v >= '0' && v <= '9'; };
         const auto is_alpha = [](char v) { return (v >= 'a' && v <= 'z') || (v >= 'A' && v <= 'Z') || v == '_'; };
-        if (is_digit(c) || (c == '-' && pos + 1 < input.size() && is_digit(input[pos + 1]))) {
-            if (c == '-') ++pos;
+        if (is_digit(c)) {
             while (pos < input.size() && is_digit(input[pos])) ++pos;
             emit(TokenKind::Integer, begin, pos); continue;
         }

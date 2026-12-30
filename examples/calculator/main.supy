@@ -1,0 +1,34 @@
+# A small integer calculator written in SUPY.
+
+fn add(left, right) {
+    return left + right
+}
+
+fn subtract(left, right) {
+    return left - right
+}
+
+fn multiply(left, right) {
+    return left * right
+}
+
+fn divide(left, right) {
+    return left / right
+}
+
+fn remainder(left, right) {
+    return left % right
+}
+
+let a = 20
+let b = 6
+
+say(add(a, b))
+say(subtract(a, b))
+say(multiply(a, b))
+say(divide(a, b))
+say(remainder(a, b))
+
+# Operator precedence and parentheses.
+say(a + b * 2)
+say((a - b) * -2)

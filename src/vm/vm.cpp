@@ -59,6 +59,28 @@ void execute(const std::vector<Instruction>& code){
     if((*right>0&&*left>std::numeric_limits<std::int64_t>::max()-*right)||(*right<0&&*left<std::numeric_limits<std::int64_t>::min()-*right))throw Error("integer addition overflow");
     stack.emplace_back(*left+*right);break;
    }
+   case Op::SubInt:case Op::MulInt:case Op::DivInt:case Op::ModInt:{
+    const auto rv=pop(),lv=pop(); const auto* right=std::get_if<std::int64_t>(&rv); const auto* left=std::get_if<std::int64_t>(&lv);
+    if(!left||!right)throw Error("arithmetic operator expects integer operands");
+    std::int64_t result=0;
+    if(x.op==Op::SubInt){
+     if((*right<0&&*left>std::numeric_limits<std::int64_t>::max()+*right)||(*right>0&&*left<std::numeric_limits<std::int64_t>::min()+*right))throw Error("integer subtraction overflow");
+     result=*left-*right;
+    } else if(x.op==Op::MulInt){
+     if(*left!=0&&*right!=0){
+      if((*left==-1&&*right==std::numeric_limits<std::int64_t>::min())||(*right==-1&&*left==std::numeric_limits<std::int64_t>::min()))throw Error("integer multiplication overflow");
+      if(*left>0 ? (*right>0 ? *left>std::numeric_limits<std::int64_t>::max()/ *right : *right<std::numeric_limits<std::int64_t>::min()/ *left)
+                 : (*right>0 ? *left<std::numeric_limits<std::int64_t>::min()/ *right : *left<std::numeric_limits<std::int64_t>::max()/ *right))throw Error("integer multiplication overflow");
+     }
+     result=*left**right;
+    } else {
+     if(*right==0)throw Error("division by zero");
+     if(*left==std::numeric_limits<std::int64_t>::min()&&*right==-1)throw Error("integer division overflow");
+     result=x.op==Op::DivInt?*left/ *right:*left% *right;
+    }
+    stack.emplace_back(result);break;
+   }
+   case Op::NegInt:{const auto value=pop();const auto* integer=std::get_if<std::int64_t>(&value);if(!integer)throw Error("unary '-' expects an integer");if(*integer==std::numeric_limits<std::int64_t>::min())throw Error("integer negation overflow");stack.emplace_back(-*integer);break;}
    case Op::AddDynamic:{
     const auto rv=pop(),lv=pop();
     if(const auto* l=std::get_if<std::int64_t>(&lv)){const auto* r=std::get_if<std::int64_t>(&rv);if(!r)throw Error("dynamic addition requires matching operand types");if((*r>0&&*l>std::numeric_limits<std::int64_t>::max()-*r)||(*r<0&&*l<std::numeric_limits<std::int64_t>::min()-*r))throw Error("integer addition overflow");stack.emplace_back(*l+*r);}
