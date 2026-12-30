@@ -15,7 +15,7 @@ Program Parser::parse() {
     const auto report = [&](std::string code, std::string message, SourceSpan where) { diagnostics_.error(std::move(code), std::move(message), where); };
     const auto advance = [&]() { if (position_ < tokens_.size()) ++position_; };
     const auto skip_newlines = [&]() { while (kind(position_) == TokenKind::Newline) advance(); };
-    std::function<std::unique_ptr<Expression>()> atom, expression;
+    std::function<std::unique_ptr<Expression>()> atom, factor, term, expression;
     atom = [&]() -> std::unique_ptr<Expression> {
         const auto current = position_; const auto tk = kind(current);
         if (tk == TokenKind::Identifier && text(current)=="not") {
@@ -27,6 +27,12 @@ Program Parser::parse() {
             advance(); auto operand=atom(); if(!operand) return {};
             auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Negate;
             node->span={source_.id(),span(current).begin,operand->span.end}; node->left=std::move(operand); return node;
+        }
+        if (tk == TokenKind::LeftParen) {
+            advance(); auto inner=expression();
+            if(kind(position_)!=TokenKind::RightParen) report("E2018","expected ')' after grouped expression",span(position_));
+            else { const auto end=span(position_).end; advance(); if(inner) inner->span={source_.id(),span(current).begin,end}; }
+            return inner;
         }
         if (tk == TokenKind::String) {
             const auto raw = text(current); auto node = std::make_unique<Expression>();
@@ -52,7 +58,7 @@ Program Parser::parse() {
                 node->boolean_value=text(current)=="true"; node->span=span(current); advance(); return node;
             }
             if (text(current)=="len" && kind(current+1)==TokenKind::LeftParen) {
-                advance(); advance(); auto arg=atom();
+                advance(); advance(); auto arg=expression();
                 if(kind(position_)!=TokenKind::RightParen) report("E2009","expected ')' after len argument",span(position_));
                 else advance();
                 auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Length;
@@ -73,24 +79,32 @@ Program Parser::parse() {
         }
         report("E2002","expected a value",span(current)); return {};
     };
-    expression = [&]() -> std::unique_ptr<Expression> {
-        auto make_binary = [&](std::unique_ptr<Expression> lhs, std::unique_ptr<Expression> rhs, Expression::Kind op) {
-            auto n=std::make_unique<Expression>(); n->kind=op;
-            n->span={source_.id(),lhs->span.begin,rhs->span.end};
-            n->left=std::move(lhs); n->right=std::move(rhs); return n;
-        };
+    const auto make_binary = [&](std::unique_ptr<Expression> lhs, std::unique_ptr<Expression> rhs, Expression::Kind op) {
+        auto n=std::make_unique<Expression>(); n->kind=op;
+        n->span={source_.id(),lhs->span.begin,rhs->span.end};
+        n->left=std::move(lhs); n->right=std::move(rhs); return n;
+    };
+    factor = [&]() -> std::unique_ptr<Expression> {
         auto lhs=atom();
         while(kind(position_)==TokenKind::Star || kind(position_)==TokenKind::Slash || kind(position_)==TokenKind::Percent) {
             const auto op=kind(position_); advance(); auto rhs=atom(); if(!lhs||!rhs) return {};
             lhs=make_binary(std::move(lhs),std::move(rhs),op==TokenKind::Star?Expression::Kind::Multiply:(op==TokenKind::Slash?Expression::Kind::Divide:Expression::Kind::Modulo));
         }
+        return lhs;
+    };
+    term = [&]() -> std::unique_ptr<Expression> {
+        auto lhs=factor();
         while(kind(position_)==TokenKind::Plus || kind(position_)==TokenKind::Minus) {
-            const auto op=kind(position_); advance(); auto rhs=atom(); if(!lhs||!rhs) return {};
+            const auto op=kind(position_); advance(); auto rhs=factor(); if(!lhs||!rhs) return {};
             lhs=make_binary(std::move(lhs),std::move(rhs),op==TokenKind::Plus?Expression::Kind::Add:Expression::Kind::Subtract);
         }
+        return lhs;
+    };
+    expression = [&]() -> std::unique_ptr<Expression> {
+        auto lhs=term();
         const auto op=kind(position_);
         if(op==TokenKind::EqualEqual || op==TokenKind::NotEqual || op==TokenKind::Less || op==TokenKind::LessEqual || op==TokenKind::Greater || op==TokenKind::GreaterEqual) {
-            advance(); auto rhs=atom(); if(!lhs||!rhs) return {};
+            advance(); auto rhs=term(); if(!lhs||!rhs) return {};
             const auto kind_value=op==TokenKind::EqualEqual?Expression::Kind::Equal:(op==TokenKind::NotEqual?Expression::Kind::NotEqual:(op==TokenKind::Less?Expression::Kind::Less:(op==TokenKind::LessEqual?Expression::Kind::LessEqual:(op==TokenKind::Greater?Expression::Kind::Greater:Expression::Kind::GreaterEqual))));
             lhs=make_binary(std::move(lhs),std::move(rhs),kind_value);
         }
