@@ -85,11 +85,22 @@ std::vector<Instruction> decode(const std::vector<std::uint8_t>& b){
   }
   function_arities.emplace(code[i].text,static_cast<std::uint32_t>(code[i].number));
  }
+ const std::unordered_map<std::string,std::uint32_t> native_arities={
+  {"strings.trim",1},{"strings.replace_all",3},{"math.gcd",2},{"numeric.parse_i64",1},
+  {"encoding.valid_utf8",1},{"validation.identifier",1},{"validation.ascii_digits",1},
+  {"time.unix_millis",0},{"hash.fnv1a64",1}
+ };
  for(const auto& x:code)if(x.op==Op::Call) {
   const auto target=function_arities.find(x.text);
-  if(target==function_arities.end()) throw Error("call references an undefined function");
-  if(x.number<0||static_cast<std::uint64_t>(x.number)!=target->second)
-   throw Error("call argument count does not match function arity");
+  if(target!=function_arities.end()) {
+   if(x.number<0||static_cast<std::uint64_t>(x.number)!=target->second)
+    throw Error("call argument count does not match function arity");
+   continue;
+  }
+  const auto native=native_arities.find(x.text);
+  if(native==native_arities.end()) throw Error("call references an undefined function");
+  if(x.number<0||static_cast<std::uint64_t>(x.number)!=native->second)
+   throw Error("native call argument count does not match function arity");
  }
  return code;
 }
