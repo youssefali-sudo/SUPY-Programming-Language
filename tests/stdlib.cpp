@@ -106,4 +106,15 @@ int main(){
  assert(cli::parse({"run","--mode","fast","--debug","--count=3"},parsed_args));
  assert(parsed_args.positional.size()==1 && parsed_args.options.at("mode")=="fast");
  assert(parsed_args.options.at("debug")=="true" && parsed_args.options.at("count")=="3");
+ assert(base64::encode({0x66,0x6f,0x6f})=="Zm9v");
+ std::vector<std::uint8_t> b64decoded{0x99};
+ assert(base64::decode("Zm9v",b64decoded) && b64decoded==std::vector<std::uint8_t>({0x66,0x6f,0x6f}));
+ auto previous=b64decoded; assert(!base64::decode("Zh==",b64decoded) && b64decoded==previous);
+ assert(crc32::checksum("123456789")==0xCBF43926u);
+ auto bytes32=endian::to_big_u32(0x12345678u); assert((bytes32==std::array<std::uint8_t,4>{0x12,0x34,0x56,0x78}));
+ assert(endian::from_big_u32(bytes32)==0x12345678u);
+ assert(duration::seconds(3).value().count()==3000);
+ assert(!duration::seconds(std::numeric_limits<std::int64_t>::max()));
+ RingBuffer<int,2> ring; assert(ring.push(1) && ring.push(2) && !ring.push(3));
+ assert(ring.front()==1 && ring.pop().value()==1 && ring.push(3) && ring.pop().value()==2 && ring.pop().value()==3 && ring.empty());
 }
