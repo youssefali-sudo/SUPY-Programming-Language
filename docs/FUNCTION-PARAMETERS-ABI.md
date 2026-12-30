@@ -1,8 +1,8 @@
 # Function Parameters and Call Frames
 
-**Status:** approved implementation specification for the next compiler/runtime milestone.  
+**Status:** implemented in the function-parameters v2 milestone; CI validation is in progress.  
 **Target:** SUPY 0.2.  
-**Compatibility:** bytecode format version 2; version 1 remains readable only if a future compatibility layer is explicitly implemented. The first v2 release may reject v1 binaries with a clear version diagnostic.
+**Compatibility:** bytecode format version 2; version 1 remains readable only if a future compatibility layer is explicitly implemented. The v2 decoder rejects v1 binaries with the clear `unsupported bytecode version` diagnostic.
 
 ## 1. Source language
 
@@ -148,3 +148,7 @@ Compile and run a program with `add(19, 23)`; expected output is `42`. Run a sec
 8. Update the language reference, architecture notes, and migration notes.
 
 Do not ship a partial feature that parses parameters but silently drops their values, or a VM that stores locals in a global map. A milestone is complete only when parser, semantic analyzer, bytecode, VM, and end-to-end tests agree on the same calling convention.
+
+## Implementation notes
+
+The implementation now covers positional parameter parsing, nested call arguments, duplicate-parameter and argument-count diagnostics, v2 arity fields, reverse-order parameter binding, frame-local variables, return propagation, and a 256-frame call-depth ceiling. The end-to-end example exercises nested calls, repeated calls with independent locals, and recursion. The CI matrix is the release gate for this implementation.
