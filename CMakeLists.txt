@@ -113,6 +113,13 @@ add_test(NAME supy_calculator_example COMMAND ${CMAKE_COMMAND}
     "-DEXPECTED=29\n19\n120\n4\n4\n58\n"
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
 
+add_test(NAME supy_function_parameters_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/function-parameters/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/function-parameters-test
+    "-DEXPECTED=42\n15\n27\n10\n120\nHello, SUPY\n5\n10\n"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
 add_test(NAME supy_division_by_zero_rejected COMMAND ${CMAKE_COMMAND}
     -DSUPYC=$<TARGET_FILE:supyc>
     -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/tests/division-by-zero.supy
