@@ -1,6 +1,6 @@
 # SUPY C++ Standard-Library Foundation
 
-This milestone adds twenty small, dependency-light C++20 modules under `include/supy/stdlib/`. Include the complete set with:
+This milestone adds twenty small, dependency-light C++23 modules under `include/supy/stdlib/`. Include the complete set with:
 
 ```cpp
 #include "supy/stdlib.hpp"
