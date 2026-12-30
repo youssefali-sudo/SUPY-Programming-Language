@@ -1,6 +1,6 @@
 # SUPY C++ Standard-Library Foundation
 
-This milestone adds twenty small, dependency-light C++20 modules under `include/supy/stdlib/`. Include the complete set with:
+This milestone adds twenty-three small, dependency-light C++20 modules under `include/supy/stdlib/`. Include the complete set with:
 
 ```cpp
 #include "supy/stdlib.hpp"
@@ -27,7 +27,10 @@ This milestone adds twenty small, dependency-light C++20 modules under `include/
 | regex | full_match, replace | Uses the C++ standard library regex dialect. |
 | time | unix_millis | Reads the system wall clock; not monotonic timing. |
 | uuid | v4 | Caller supplies the RNG; security depends on that generator. |
-| sql | placeholders, valid_identifier | Produces placeholders only; values must be bound by a real database driver. |
+| sql | Query, PreparedQuery, typed Value, placeholders | Builds validated SELECT identifiers and parameterized equality filters; no database driver or execution is included. |
+| html | escape, element | Escapes text content and emits basic non-raw-text elements; not an arbitrary-markup sanitizer. |
+| css | valid_property, safe_value, declaration | Deliberately narrow CSS declaration helper; not a full CSS parser or sanitizer. |
+| javascript | string_literal, const_string | Encodes JS string literals and validates basic constant binding names; does not parse JavaScript. |
 
 ## Integration status
 

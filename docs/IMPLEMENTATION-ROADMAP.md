@@ -45,12 +45,19 @@ This roadmap separates implemented behavior from engineering work that remains. 
 - [ ] Package manifest and reproducible dependency resolution.
 
 ### Track D — data and systems
-- [ ] SQL grammar and typed query AST.
-- [ ] Prepared statements and bound parameters only.
-- [ ] SQLite driver and transaction API.
+- [x] C++ prepared-query value model, validated identifiers, typed bindings, equality filters and capped LIMIT builder.
+- [ ] SQL grammar and typed query AST for `.supy` source.
+- [ ] SQLite prepared-statement driver and bound parameters only.
 - [ ] PostgreSQL driver behind a separate interface.
 - [ ] Filesystem and network APIs with explicit capability boundaries.
 - [ ] Native backend evaluation and reproducible benchmarks.
+
+### Track E — frontend interoperability
+- [x] C++ HTML text escaping and safe text-element helper.
+- [x] C++ CSS declaration validation for basic static values.
+- [x] JavaScript string-literal encoding and constant-string emission.
+- [ ] SUPY source-level HTML/CSS/JavaScript modules and compiler integration.
+- [ ] DOM bindings, browser runtime, source maps and frontend build tooling.
 
 ## Design constraints
 
