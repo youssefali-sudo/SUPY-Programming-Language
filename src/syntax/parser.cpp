@@ -28,6 +28,12 @@ Program Parser::parse() {
                 }} node->string_value.push_back(v);
             } advance(); return node;
         }
+        if (tk == TokenKind::LeftParen) {
+            advance(); auto grouped=expression();
+            if(kind(position_)!=TokenKind::RightParen) report("E2030","expected ')' after grouped expression",span(position_));
+            else advance();
+            return grouped;
+        }
         if (tk == TokenKind::Minus) {
             advance(); auto operand=atom();
             if(!operand) return {};
