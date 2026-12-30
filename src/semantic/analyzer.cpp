@@ -20,8 +20,11 @@ void SemanticAnalyzer::analyze(const Program& program) {
                 return l==r && (l==ValueType::Integer||l==ValueType::String) ? l : ValueType::Unknown;
             }
             case Expression::Kind::Equal:
+            case Expression::Kind::NotEqual:
             case Expression::Kind::Less:
-            case Expression::Kind::Greater: return ValueType::Boolean;
+            case Expression::Kind::LessEqual:
+            case Expression::Kind::Greater:
+            case Expression::Kind::GreaterEqual: return ValueType::Boolean;
             case Expression::Kind::Call: {
                 const auto it=function_types.find(e.string_value);
                 return it==function_types.end()?ValueType::Unknown:it->second;
