@@ -44,7 +44,7 @@ std::vector<std::uint8_t> encode(const std::vector<Instruction>& code){
     if(x.number<0||static_cast<std::uint64_t>(x.number)>=code.size())throw Error("invalid jump target");
     write_u32(b,static_cast<std::uint32_t>(x.number));break;
    case Op::PushBool:if(x.number!=0&&x.number!=1)throw Error("invalid boolean operand");b.push_back(static_cast<std::uint8_t>(x.number));break;
-   case Op::Concat:case Op::Print:case Op::AddInt:case Op::AddDynamic:case Op::StringLength:case Op::Equal:case Op::LessInt:case Op::GreaterInt:case Op::Return:case Op::Halt:break;
+   case Op::Concat:case Op::Print:case Op::AddInt:case Op::AddDynamic:case Op::StringLength:case Op::Equal:case Op::LessInt:case Op::GreaterInt:case Op::Return:case Op::SubInt:case Op::MulInt:case Op::DivInt:case Op::ModInt:case Op::NegInt:case Op::Halt:break;
   }
   if(b.size()>kMaxFileBytes)throw Error("binary too large");
  }
