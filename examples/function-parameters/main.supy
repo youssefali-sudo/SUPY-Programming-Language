@@ -10,6 +10,23 @@ fn combine(base, extra) {
     return double(base) + extra
 }
 
+fn bump(seed) {
+    let local = seed
+    local = local + 1
+    return local
+}
+
+fn descend(flag) {
+    if flag == true {
+        return descend(false)
+    } else {
+        return 9
+    }
+}
+
 say(add(19, 23))
 say(double(5))
 say(combine(5, 7))
+say(bump(4))
+say(bump(4))
+say(descend(true))
