@@ -3,6 +3,10 @@ fn add(left, right) {
     return left + right
 }
 
+fn difference(left, right) {
+    return left - right
+}
+
 fn double(value) {
     return value * 2
 }
@@ -29,6 +33,7 @@ fn factorial(number) {
 }
 
 say(add(19, 23))
+say(difference(19, 4))
 say(combine(10, 7))
 say(add(add(1, 2), add(3, 4)))
 say(factorial(5))
