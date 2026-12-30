@@ -12,7 +12,13 @@ void compile_expression(const Expression& e,std::vector<Instruction>& c,const st
   case Expression::Kind::Integer:c.push_back({Op::PushInt,{},e.integer_value});return;
   case Expression::Kind::Boolean:c.push_back({Op::PushBool,{},e.boolean_value?1:0});return;
   case Expression::Kind::Name:c.push_back({Op::Load,scope+e.string_value});return;
-  case Expression::Kind::Call:c.push_back({Op::Call,e.string_value});return;
+  case Expression::Kind::Call:
+   for(const auto& argument:e.arguments) {
+    if(!argument)throw Error("incomplete function argument");
+    compile_expression(*argument,c,scope);
+   }
+   if(e.arguments.size()>kMaxInstructions)throw Error("too many function arguments");
+   c.push_back({Op::Call,e.string_value,static_cast<std::int64_t>(e.arguments.size())});return;
   case Expression::Kind::Length:if(!e.left)throw Error("incomplete len expression");compile_expression(*e.left,c,scope);c.push_back({Op::StringLength,{}});return;
   case Expression::Kind::Negate:if(!e.left)throw Error("incomplete unary negation");compile_expression(*e.left,c,scope);c.push_back({Op::NegateInt,{}});return;
   case Expression::Kind::Not:if(!e.left)throw Error("incomplete logical not");compile_expression(*e.left,c,scope);c.push_back({Op::Not,{}});return;
@@ -75,8 +81,10 @@ std::vector<Instruction> compile_program(const Program& p){
  const auto skip_functions=c.size();c.push_back({Op::Jump,{},0});
  for(const auto& s:p.statements){
   if(s.kind!=Statement::Kind::Function)continue;
-  c.push_back({Op::Function,s.name});
   const auto scope="$fn$"+s.name+"$";
+  c.push_back({Op::Function,s.name,static_cast<std::int64_t>(s.parameters.size())});
+  for(auto parameter=s.parameters.rbegin();parameter!=s.parameters.rend();++parameter)
+   c.push_back({Op::Store,scope+parameter->name});
   compile_statements(s.function_body,c,scope);
   c.push_back({Op::PushInt,{},0});
   c.push_back({Op::Return,{}});
