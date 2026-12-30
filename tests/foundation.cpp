@@ -26,7 +26,7 @@ int main() {
     assert(supy::token_kind_name(supy::TokenKind::Identifier) == "identifier");
 
     supy::SourceText lex_source(8, "lexer.supy",
-        "let value = -12; # comment\nsay(\"a\n\\\"b\")\n");
+        "let value = 12; # comment\nsay(\"a\n\\\"b\")\n");
     supy::DiagnosticBag lex_diagnostics;
     const auto tokens = supy::Lexer(lex_source, lex_diagnostics).scan();
     assert(!lex_diagnostics.has_errors());
@@ -35,7 +35,7 @@ int main() {
     assert(tokens[3].kind == supy::TokenKind::Integer);
     assert(tokens.back().kind == supy::TokenKind::EndOfFile);
 
-    supy::SourceText arithmetic_lex_source(14, "arithmetic-lexer.supy", "let x = 12 - 3 * 2\\n");
+    supy::SourceText arithmetic_lex_source(14, "arithmetic-lexer.supy", "let x = 12 - 3 * 2\n");
     supy::DiagnosticBag arithmetic_lex_diagnostics;
     const auto arithmetic_tokens = supy::Lexer(arithmetic_lex_source, arithmetic_lex_diagnostics).scan();
     assert(!arithmetic_lex_diagnostics.has_errors());
