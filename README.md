@@ -191,7 +191,8 @@ Twenty header-only C++ modules are available under `include/supy/stdlib/`, with 
 - [x] Initial brace-delimited if/else control flow and boolean expressions
 - [x] Initial while loops with VM instruction limits and mutable variable assignment
 - [x] Initial zero-argument functions, calls, and return values
-- [ ] Function parameters, local-scope refinements, and full grammar
+- [x] Positional function parameters, per-call local frames, nested calls, and return values
+- [ ] Remaining full-grammar and local-scope refinements
 - [x] Initial modular parser-to-bytecode pipeline for the implemented language subset
 - [x] First typed standard-library intrinsic: `len(string)` (returns UTF-8 byte length)
 - [ ] Static type system and type inference
