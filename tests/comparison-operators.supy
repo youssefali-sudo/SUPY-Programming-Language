@@ -14,3 +14,10 @@ if 4 != 5 {
 if "supy" != "rust" {
     say("string-not-equal")
 }
+
+let positive = 7
+say(-positive)
+
+if not false {
+    say("logical-not")
+}
