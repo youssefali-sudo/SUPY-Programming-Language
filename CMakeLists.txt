@@ -111,5 +111,8 @@ add_test(NAME supy_function_parameters_example COMMAND ${CMAKE_COMMAND}
     "-DEXPECTED=42
 10
 17
+5
+5
+9
 "
     -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
