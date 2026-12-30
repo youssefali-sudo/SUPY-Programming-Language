@@ -42,6 +42,62 @@ The repository currently contains the first executable compiler/VM slice. The mo
 
 ### Try the current subset
 
+### Integer calculator (SUPY)
+
+The current language supports checked 64-bit integer arithmetic with precedence and parentheses: `+`, `-`, `*`, `/`, and `%`. Division truncates toward zero. Division by zero and signed-integer overflow are runtime errors.
+
+```supy
+fn add(left, right) {
+    return left + right
+}
+
+fn subtract(left, right) {
+    return left - right
+}
+
+fn multiply(left, right) {
+    return left * right
+}
+
+fn divide(left, right) {
+    return left / right
+}
+
+fn remainder(left, right) {
+    return left % right
+}
+
+let a = 20
+let b = 6
+say(add(a, b))
+say(subtract(a, b))
+say(multiply(a, b))
+say(divide(a, b))
+say(remainder(a, b))
+say(a + b * 2)
+say((a - b) * -2)
+```
+
+Run it with:
+
+```sh
+./build/supyc check examples/calculator/main.supy
+./build/supyc build examples/calculator/main.supy
+./build/supyc run examples/calculator/main.spb
+```
+
+Expected output:
+
+```text
+26
+14
+120
+3
+2
+32
+-28
+```
+
 ```supy
 fn greet() {
     return "Hello from SUPY"
