@@ -7,8 +7,11 @@ std::string_view token_kind_name(TokenKind kind) noexcept {
         case TokenKind::String: return "string";
         case TokenKind::Equal: return "=";
         case TokenKind::EqualEqual: return "==";
+        case TokenKind::NotEqual: return "!=";
         case TokenKind::Less: return "<";
+        case TokenKind::LessEqual: return "<=";
         case TokenKind::Greater: return ">";
+        case TokenKind::GreaterEqual: return ">=";
         case TokenKind::LeftBrace: return "{";
         case TokenKind::RightBrace: return "}";
         case TokenKind::LeftParen: return "(";
