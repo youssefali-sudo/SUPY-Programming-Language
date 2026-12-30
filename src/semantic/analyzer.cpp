@@ -76,13 +76,24 @@ void SemanticAnalyzer::analyze(const Program& program) {
                 case Expression::Kind::Integer: e.inferred_type=ValueType::Integer; return e.inferred_type;
                 case Expression::Kind::Boolean: e.inferred_type=ValueType::Boolean; return e.inferred_type;
                 case Expression::Kind::Name: {
+                    bool declared=false;
+                    for(auto it=scopes.rbegin();it!=scopes.rend();++it)
+                        if(it->contains(e.string_value)){declared=true;break;}
                     const auto t=lookup(e.string_value);
-                    if(t==ValueType::Unknown) diagnostics_.error("E3001","use of undeclared variable '"+e.string_value+"'",e.span);
+                    if(!declared) diagnostics_.error("E3001","use of undeclared variable '"+e.string_value+"'",e.span);
                     e.inferred_type=t; return t;
                 }
                 case Expression::Kind::Call: {
+                    for(const auto& argument:e.arguments)
+                        if(argument) (void)recurse(recurse,*argument);
                     const auto it=functions.find(e.string_value);
-                    if(it==functions.end()) diagnostics_.error("E3012","call to undefined function '"+e.string_value+"'",e.span);
+                    if(it==functions.end()) {
+                        diagnostics_.error("E3012","call to undefined function '"+e.string_value+"'",e.span);
+                    } else if(e.arguments.size()!=it->second->parameters.size()) {
+                        diagnostics_.error("E3021","function '"+e.string_value+"' expects "+
+                            std::to_string(it->second->parameters.size())+" argument(s), got "+
+                            std::to_string(e.arguments.size()),e.span);
+                    }
                     e.inferred_type=function_types.contains(e.string_value)?function_types[e.string_value]:ValueType::Unknown;
                     return e.inferred_type;
                 }
@@ -178,6 +189,13 @@ void SemanticAnalyzer::analyze(const Program& program) {
     analyze_body(analyze_body,program.statements,main_scopes,false);
     for(const auto& entry:functions) {
         std::vector<Scope> local_scopes(1);
+        for(const auto& parameter:entry.second->parameters) {
+            if(local_scopes.front().contains(parameter.name)) {
+                diagnostics_.error("E3020","duplicate parameter '"+parameter.name+"' in function '"+entry.first+"'",parameter.span);
+            } else {
+                local_scopes.front().emplace(parameter.name,ValueType::Unknown);
+            }
+        }
         const auto always_returns = [&](const auto& self,const std::vector<Statement>& body)->bool {
             for(const auto& s:body) {
                 if(s.kind==Statement::Kind::Return) return true;

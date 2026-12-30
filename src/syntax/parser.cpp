@@ -69,9 +69,29 @@ Program Parser::parse() {
                 auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Call;
                 node->span=span(current); node->string_value=std::string(text(current));
                 advance(); advance();
-                if(kind(position_)!=TokenKind::RightParen)
-                    report("E2013","functions currently accept no arguments",span(position_));
-                else advance();
+                if(kind(position_)!=TokenKind::RightParen) {
+                    while(kind(position_)!=TokenKind::EndOfFile) {
+                        auto argument=expression();
+                        if(!argument) break;
+                        node->arguments.push_back(std::move(argument));
+                        if(kind(position_)==TokenKind::Comma) {
+                            const auto comma=position_; advance();
+                            if(kind(position_)==TokenKind::RightParen) {
+                                report("E2020","trailing comma is not allowed in function arguments",span(comma));
+                                break;
+                            }
+                            continue;
+                        }
+                        break;
+                    }
+                }
+                if(kind(position_)!=TokenKind::RightParen) {
+                    report("E2021","expected ')' after function arguments",span(position_));
+                    while(kind(position_)!=TokenKind::RightParen && kind(position_)!=TokenKind::EndOfFile) advance();
+                }
+                if(kind(position_)==TokenKind::RightParen) {
+                    node->span={source_.id(),span(current).begin,span(position_).end}; advance();
+                }
                 return node;
             }
             auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Name;
@@ -120,8 +140,30 @@ Program Parser::parse() {
             s.name=std::string(text(position_)); advance();
             if(kind(position_)!=TokenKind::LeftParen) report("E2015","expected '(' after function name",span(position_));
             else advance();
-            if(kind(position_)!=TokenKind::RightParen) report("E2013","functions currently accept no arguments",span(position_));
-            else advance();
+            if(kind(position_)!=TokenKind::RightParen) {
+                while(kind(position_)!=TokenKind::EndOfFile) {
+                    if(kind(position_)!=TokenKind::Identifier) {
+                        report("E2022","expected a parameter name",span(position_));
+                        break;
+                    }
+                    s.parameters.push_back(Parameter{std::string(text(position_)),span(position_)});
+                    advance();
+                    if(kind(position_)==TokenKind::Comma) {
+                        const auto comma=position_; advance();
+                        if(kind(position_)==TokenKind::RightParen) {
+                            report("E2023","trailing comma is not allowed in parameter list",span(comma));
+                            break;
+                        }
+                        continue;
+                    }
+                    break;
+                }
+            }
+            if(kind(position_)!=TokenKind::RightParen) {
+                report("E2024","expected ')' after function parameters",span(position_));
+                while(kind(position_)!=TokenKind::RightParen && kind(position_)!=TokenKind::EndOfFile) advance();
+            }
+            if(kind(position_)==TokenKind::RightParen) advance();
             skip_newlines();
             if(kind(position_)!=TokenKind::LeftBrace) report("E2016","expected '{' before function body",span(position_));
             else advance();
