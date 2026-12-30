@@ -4,7 +4,7 @@
 namespace supy {
 enum class TokenKind {
     Identifier, Integer, String,
-    Equal, EqualEqual, EqualEqual, NotEqual, Less, LessEqual, Greater, GreaterEqual, LeftBrace, RightBrace,
+    Equal, EqualEqual, NotEqual, Less, LessEqual, Greater, GreaterEqual, LeftBrace, RightBrace,
     LeftParen, RightParen, Plus,
     Newline, EndOfFile, Invalid
 };
