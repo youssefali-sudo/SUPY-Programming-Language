@@ -27,10 +27,20 @@ inline bool valid_tag(std::string_view tag) {
                            (c >= '0' && c <= '9') || c == '-';
         if (!valid) return false;
     }
-    return true;
+    const auto lower = [&tag]() {
+        std::string s(tag);
+        for (char& c : s) if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        return s;
+    }();
+    return lower != "script" && lower != "style" && lower != "textarea" && lower != "title" &&
+           lower != "plaintext" && lower != "xmp" && lower != "iframe" && lower != "noembed" &&
+           lower != "noframes" && lower != "noscript" && lower != "br" && lower != "img" &&
+           lower != "input" && lower != "meta" && lower != "link" && lower != "hr" &&
+           lower != "area" && lower != "base" && lower != "col" && lower != "embed" &&
+           lower != "source" && lower != "track" && lower != "wbr" && lower != "param";
 }
 inline std::string element(std::string_view tag, std::string_view text) {
-    if (!valid_tag(tag)) throw std::invalid_argument("invalid HTML tag name");
+    if (!valid_tag(tag)) throw std::invalid_argument("invalid or unsupported HTML text-element tag");
     return "<" + std::string(tag) + ">" + escape(text) + "</" + std::string(tag) + ">";
 }
 }
