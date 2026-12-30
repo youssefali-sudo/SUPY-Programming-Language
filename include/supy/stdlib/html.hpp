@@ -20,7 +20,9 @@ inline std::string escape(std::string_view input) {
 }
 inline bool valid_tag(std::string_view tag) {
     if (tag.empty()) return false;
-    for (char c : tag) {
+    const char first = tag.front();
+    if (!((first >= 'a' && first <= 'z') || (first >= 'A' && first <= 'Z'))) return false;
+    for (char c : tag.substr(1)) {
         const bool valid = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
                            (c >= '0' && c <= '9') || c == '-';
         if (!valid) return false;
