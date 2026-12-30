@@ -59,7 +59,7 @@ std::vector<Instruction> decode(const std::vector<std::uint8_t>& b){
    case Op::PushInt:x.number=std::bit_cast<std::int64_t>(r.qword());break;
    case Op::Jump:case Op::JumpIfFalse:x.number=static_cast<std::int64_t>(r.dword());break;
    case Op::PushBool:{const auto v=r.byte();if(v>1)throw Error("invalid boolean operand");x.number=v;break;}
-   case Op::Concat:case Op::Print:case Op::AddInt:case Op::AddDynamic:case Op::StringLength:case Op::Equal:case Op::NotEqual:case Op::LessInt:case Op::LessEqualInt:case Op::GreaterInt:case Op::GreaterEqualInt:case Op::Return:case Op::Halt:break;
+   case Op::Concat:case Op::Print:case Op::AddInt:case Op::AddDynamic:case Op::StringLength:case Op::Equal:case Op::NotEqual:case Op::LessInt:case Op::LessEqualInt:case Op::GreaterInt:case Op::GreaterEqualInt:case Op::Not:case Op::NegateInt:case Op::Return:case Op::Halt:break;
    default:throw Error("unknown opcode");
   }code.push_back(std::move(x));
  }
