@@ -59,10 +59,22 @@ int main(){
  try { (void)sql::Query::select({"id; DROP TABLE students"},"students"); }
  catch(const std::invalid_argument&) { bad_sql_identifier=true; }
  assert(bad_sql_identifier);
+ bool invalid_query_order=false;
+ try { auto q=sql::Query::select({"id"},"students"); q.limit(3).where_equal("id",std::int64_t{1}); }
+ catch(const std::logic_error&) { invalid_query_order=true; }
+ assert(invalid_query_order);
  assert(html::escape("<SUPY & \"web\">")== "&lt;SUPY &amp; &quot;web&quot;&gt;");
  assert(html::element("p","Hello <SUPY>")=="<p>Hello &lt;SUPY&gt;</p>");
+ bool unsafe_html_tag=false;
+ try { (void)html::element("script","alert(1)"); }
+ catch(const std::invalid_argument&) { unsafe_html_tag=true; }
+ assert(unsafe_html_tag);
  assert(css::declaration("color","#123456")=="color: #123456;");
  assert(!css::safe_value("red; background: url(https://example.invalid)"));
  assert(javascript::string_literal("a\"b\\n")=="\"a\\\"b\\\\n\"");
  assert(javascript::const_string("greeting","Hello")=="const greeting = \"Hello\";");
+ bool reserved_js_name=false;
+ try { (void)javascript::const_string("class","bad"); }
+ catch(const std::invalid_argument&) { reserved_js_name=true; }
+ assert(reserved_js_name);
 }
