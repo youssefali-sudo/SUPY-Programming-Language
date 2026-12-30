@@ -60,6 +60,8 @@ void execute(const std::vector<Instruction>& code){
     } else throw Error("dynamic addition does not accept booleans");
     break;
    }
+   case Op::Not:{const auto v=pop();const auto* b=std::get_if<bool>(&v);if(!b)throw Error("NOT expects a boolean operand");stack.emplace_back(!*b);break;}
+   case Op::NegateInt:{const auto v=pop();const auto* n=std::get_if<std::int64_t>(&v);if(!n)throw Error("NEGATE_INT expects an integer operand");if(*n==std::numeric_limits<std::int64_t>::min())throw Error("integer negation overflow");stack.emplace_back(-*n);break;}
    case Op::Equal:{const auto r=pop(),l=pop();if(l.index()!=r.index())throw Error("EQUAL expects operands of the same type");stack.emplace_back(l==r);break;}
    case Op::NotEqual:{const auto r=pop(),l=pop();if(l.index()!=r.index())throw Error("NOT_EQUAL expects operands of the same type");stack.emplace_back(l!=r);break;}
    case Op::LessInt:case Op::LessEqualInt:case Op::GreaterInt:case Op::GreaterEqualInt:{const auto rv=pop(),lv=pop();const auto* r=std::get_if<std::int64_t>(&rv);const auto* l=std::get_if<std::int64_t>(&lv);if(!l||!r)throw Error("integer comparison expects integer operands");stack.emplace_back(x.op==Op::LessInt?*l<*r:(x.op==Op::LessEqualInt?*l<=*r:(x.op==Op::GreaterInt?*l>*r:*l>=*r)));break;}
