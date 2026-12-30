@@ -86,5 +86,29 @@ int main() {
     const auto invalid_program = supy::Parser(invalid_semantic_source, semantic_tokens, semantic_diagnostics).parse();
     supy::SemanticAnalyzer(semantic_diagnostics).analyze(invalid_program);
     assert(semantic_diagnostics.has_errors());
+
+    supy::SourceText calls_source(15, "function-calls.supy",
+        "fn add(left, right) { return left + right }\nsay(add(19, double(2)))\nfn double(value) { return value + value }\n");
+    supy::DiagnosticBag calls_diagnostics;
+    const auto calls_tokens = supy::Lexer(calls_source, calls_diagnostics).scan();
+    const auto calls_program = supy::Parser(calls_source, calls_tokens, calls_diagnostics).parse();
+    assert(!calls_diagnostics.has_errors());
+    assert(calls_program.statements.size() == 3);
+    assert(calls_program.statements[0].parameters.size() == 2);
+    assert(calls_program.statements[0].parameters[0].name == "left");
+    assert(calls_program.statements[0].parameters[1].name == "right");
+    const auto& outer_call = *calls_program.statements[1].expression;
+    assert(outer_call.kind == supy::Expression::Kind::Call);
+    assert(outer_call.arguments.size() == 2);
+    assert(outer_call.arguments[1]->kind == supy::Expression::Kind::Call);
+    assert(outer_call.arguments[1]->arguments.size() == 1);
+    assert(calls_program.statements[2].parameters.size() == 1);
+
+    supy::SourceText trailing_comma_source(16, "trailing-comma.supy",
+        "fn bad(value,) { return value }\nsay(bad(1,))\n");
+    supy::DiagnosticBag trailing_comma_diagnostics;
+    const auto trailing_comma_tokens = supy::Lexer(trailing_comma_source, trailing_comma_diagnostics).scan();
+    (void)supy::Parser(trailing_comma_source, trailing_comma_tokens, trailing_comma_diagnostics).parse();
+    assert(trailing_comma_diagnostics.has_errors());
     return 0;
 }
