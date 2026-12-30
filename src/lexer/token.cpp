@@ -17,6 +17,7 @@ std::string_view token_kind_name(TokenKind kind) noexcept {
         case TokenKind::LeftParen: return "(";
         case TokenKind::RightParen: return ")";
         case TokenKind::Plus: return "+";
+        case TokenKind::Minus: return "-";
         case TokenKind::Newline: return "newline";
         case TokenKind::EndOfFile: return "end of file";
         case TokenKind::Invalid: return "invalid token";
