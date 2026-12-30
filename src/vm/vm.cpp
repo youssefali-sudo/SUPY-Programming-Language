@@ -143,7 +143,7 @@ void execute(const std::vector<Instruction>& code){
     ip=return_ip;continue;
    }
    case Op::Function:throw Error("function body entered without CALL");
-   case Op::Print:std::cout<<show(pop())<<'\\n';break;
+   case Op::Print:std::cout<<show(pop())<<'\n';break;
    case Op::Halt:if(frames.size()!=1)throw Error("HALT reached inside function");return;
   }
   ++ip;
