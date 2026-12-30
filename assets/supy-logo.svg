@@ -1,9 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
-<title id="title">SUPY programming language</title><desc id="desc">A blue and silver geometric S emblem with the SUPY wordmark.</desc>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071426"/><stop offset="1" stop-color="#102B50"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F8FAFC"/><stop offset="1" stop-color="#8FA9C7"/></linearGradient><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#60A5FA"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
-<rect width="1200" height="420" rx="34" fill="url(#bg)"/>
-<g transform="translate(85 65)"><path d="M145 0 275 74v142l-130 75L15 216V74Z" fill="none" stroke="url(#silver)" stroke-width="12"/><path d="M217 82c-18-19-43-29-74-29-43 0-72 20-72 51 0 28 22 40 67 51l24 6c42 10 65 25 65 57 0 40-37 68-91 68-39 0-72-14-96-40l27-27c18 20 42 30 70 30 34 0 56-13 56-34 0-17-13-25-46-33l-29-7c-54-13-81-35-81-74 0-49 43-84 106-84 42 0 78 14 104 40Z" fill="url(#blue)"/></g>
-<text x="420" y="205" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="118" font-weight="800" letter-spacing="8">SUPY</text>
-<text x="430" y="270" fill="#A9C4E5" font-family="Inter,Arial,sans-serif" font-size="30" letter-spacing="5">PROGRAMMING LANGUAGE</text>
-<text x="430" y="325" fill="#D5E3F3" font-family="Inter,Arial,sans-serif" font-size="23">Simple syntax. Native performance. Open source.</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+<title id="title">SUPY Programming Language</title><desc id="desc">SUPY's coding bird emblem in deep navy, cyan, white and orange.</desc>
+<defs><linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00F0F4"/><stop offset="1" stop-color="#00A9CB"/></linearGradient></defs>
+<rect width="1000" height="1000" rx="48" fill="#020711"/>
+<g transform="translate(45 15)">
+<path d="M420 95 285 20 210 155 228 270 95 365 245 345 125 470 300 425 225 575 395 500 455 585 610 485 735 535 660 390 755 300 615 305 665 160 535 220Z" fill="#061F45" stroke="#061F45" stroke-width="26" stroke-linejoin="round"/>
+<path d="m280 65-55 100 18 100 90-70Z" fill="#fff"/><path d="m540 88 85 100-22 105-88-88Z" fill="#fff"/>
+<path d="m270 112 78 110-70-30 20 72-70-38Z" fill="#FF9700"/><path d="m560 125 33 95-46-28 7 60-58-60Z" fill="#FF9700"/>
+<path d="M110 360 300 275 430 205 570 250 690 335 580 322 490 390 380 365 280 455 175 440 310 365Z" fill="#06234C"/>
+<path d="m145 380 200-100-95 105-145 68 178-16-128 93-84-20 100-86Z" fill="url(#cyan)"/>
+<path d="m295 280 115-90 145 45 85 95-112-50-100 8 82 35-130-5-80 45 60-65Z" fill="url(#cyan)"/>
+<path d="M395 335q100-105 205-10l-40 75q-88-50-160-5l-70 45 42-85Z" fill="#fff"/>
+<path d="M515 315q70-42 125 20l-35 62q-42-42-90-25Z" fill="#071F46"/><path d="M550 335q38-22 72 10l-30 40q-25-18-48-8Z" fill="#00DCEB"/><circle cx="595" cy="358" r="12" fill="#fff"/>
+<path d="m635 380 85 30-52 80-30-45-62-8Z" fill="#FF9700"/>
+<path d="M310 455 430 400 520 445 445 485 380 550 300 570 365 490Z" fill="#fff"/>
+<path d="m245 555 130-55-65 100-120 35 115-8-32 90-115-30Z" fill="url(#cyan)"/>
+<path d="m465 565 130-90 100 48-68 85-110 12Z" fill="#fff"/><path d="m520 610 100-75-28 95-85 48Z" fill="url(#cyan)"/>
+<path d="M280 665q145 130 310 0" fill="none" stroke="#00DDEB" stroke-width="14"/>
+<g fill="#061F45" stroke="#FF9700" stroke-width="12"><circle cx="310" cy="670" r="20"/><circle cx="435" cy="715" r="26"/><circle cx="565" cy="670" r="20"/></g>
+</g><text x="500" y="955" text-anchor="middle" font-family="Arial,sans-serif" font-size="120" font-weight="900" letter-spacing="-5" fill="#061F45">SUPY</text></svg>
