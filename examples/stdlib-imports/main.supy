@@ -1,0 +1,12 @@
+use strings
+use math
+use numeric
+use encoding
+use validation
+
+say(strings.trim("  SUPY  "))
+say(strings.replace_all("supy-lang", "-", " "))
+say(math.gcd(48, 18))
+say(numeric.parse_i64("2048"))
+say(encoding.valid_utf8("SUPY"))
+say(validation.identifier("valid_name"))

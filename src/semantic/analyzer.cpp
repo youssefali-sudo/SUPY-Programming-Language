@@ -1,6 +1,7 @@
 #include "supy/semantic/analyzer.hpp"
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 namespace supy {
 SemanticAnalyzer::SemanticAnalyzer(DiagnosticBag& diagnostics) noexcept : diagnostics_(diagnostics) {}
@@ -8,6 +9,32 @@ void SemanticAnalyzer::analyze(const Program& program) {
     using Scope = std::unordered_map<std::string, ValueType>;
     std::unordered_map<std::string, ValueType> function_types;
     std::unordered_map<std::string, const Statement*> functions;
+    const std::unordered_set<std::string> supported_modules={"strings","math","numeric","encoding","validation","time","hash"};
+    std::unordered_set<std::string> imported_modules;
+    for(const auto& statement:program.statements) if(statement.kind==Statement::Kind::Import) {
+        if(!supported_modules.contains(statement.name))
+            diagnostics_.error("E3020","unknown standard module '"+statement.name+"'",statement.span);
+        else if(!imported_modules.insert(statement.name).second)
+            diagnostics_.error("E3021","module '"+statement.name+"' is imported more than once",statement.span);
+    }
+    const std::unordered_map<std::string,std::vector<ValueType>> native_arguments={
+        {"strings.trim",{ValueType::String}},
+        {"strings.replace_all",{ValueType::String,ValueType::String,ValueType::String}},
+        {"math.gcd",{ValueType::Integer,ValueType::Integer}},
+        {"numeric.parse_i64",{ValueType::String}},
+        {"encoding.valid_utf8",{ValueType::String}},
+        {"validation.identifier",{ValueType::String}},
+        {"validation.ascii_digits",{ValueType::String}},
+        {"time.unix_millis",{}},
+        {"hash.fnv1a64",{ValueType::String}}
+    };
+    const std::unordered_map<std::string,ValueType> native_returns={
+        {"strings.trim",ValueType::String},{"strings.replace_all",ValueType::String},
+        {"math.gcd",ValueType::Integer},{"numeric.parse_i64",ValueType::Integer},
+        {"encoding.valid_utf8",ValueType::Boolean},{"validation.identifier",ValueType::Boolean},
+        {"validation.ascii_digits",ValueType::Boolean},{"time.unix_millis",ValueType::Integer},
+        {"hash.fnv1a64",ValueType::Integer}
+    };
     const auto quick_type = [&](const auto& self,const Expression& e)->ValueType {
         switch(e.kind) {
             case Expression::Kind::Integer: return ValueType::Integer;
@@ -66,13 +93,40 @@ void SemanticAnalyzer::analyze(const Program& program) {
                 case Expression::Kind::Integer: e.inferred_type=ValueType::Integer; return e.inferred_type;
                 case Expression::Kind::Boolean: e.inferred_type=ValueType::Boolean; return e.inferred_type;
                 case Expression::Kind::Name: {
-                    const auto t=lookup(e.string_value);
-                    if(t==ValueType::Unknown) diagnostics_.error("E3001","use of undeclared variable '"+e.string_value+"'",e.span);
+                    ValueType t=ValueType::Unknown;
+                    bool declared=false;
+                    for(auto it=scopes.rbegin();it!=scopes.rend();++it) {
+                        const auto found=it->find(e.string_value);
+                        if(found!=it->end()) { t=found->second; declared=true; break; }
+                    }
+                    if(!declared) diagnostics_.error("E3001","use of undeclared variable '"+e.string_value+"'",e.span);
                     e.inferred_type=t; return t;
                 }
                 case Expression::Kind::Call: {
+                    const auto native=native_arguments.find(e.string_value);
+                    if(native!=native_arguments.end()) {
+                        const auto dot=e.string_value.find('.');
+                        const auto module=e.string_value.substr(0,dot);
+                        if(!imported_modules.contains(module))
+                            diagnostics_.error("E3022","module '"+module+"' must be imported with 'use "+module+"'",e.span);
+                        if(e.arguments.size()!=native->second.size())
+                            diagnostics_.error("E3023","native function '"+e.string_value+"' expects "+
+                                std::to_string(native->second.size())+" argument(s)",e.span);
+                        for(std::size_t i=0;i<e.arguments.size();++i) {
+                            const auto actual=e.arguments[i]?recurse(recurse,*e.arguments[i]):ValueType::Unknown;
+                            if(i<native->second.size() && actual!=ValueType::Unknown && actual!=native->second[i])
+                                diagnostics_.error("E3024","argument type mismatch for '"+e.string_value+"'",e.span);
+                        }
+                        e.inferred_type=native_returns.at(e.string_value);
+                        return e.inferred_type;
+                    }
                     const auto it=functions.find(e.string_value);
                     if(it==functions.end()) diagnostics_.error("E3012","call to undefined function '"+e.string_value+"'",e.span);
+                    else if(e.arguments.size()!=it->second->parameters.size())
+                        diagnostics_.error("E3016","function '"+e.string_value+"' expects "+
+                            std::to_string(it->second->parameters.size())+" argument(s), got "+
+                            std::to_string(e.arguments.size()),e.span);
+                    for(const auto& argument:e.arguments) if(argument) (void)recurse(recurse,*argument);
                     e.inferred_type=function_types.contains(e.string_value)?function_types[e.string_value]:ValueType::Unknown;
                     return e.inferred_type;
                 }
@@ -112,6 +166,10 @@ void SemanticAnalyzer::analyze(const Program& program) {
                 if(in_function) diagnostics_.error("E3013","nested function declarations are not supported",s.span);
                 continue;
             }
+            if (s.kind == Statement::Kind::Import) {
+                if(in_function) diagnostics_.error("E3025","module imports are only allowed at the top level",s.span);
+                continue;
+            }
             const auto t=s.expression?infer(infer,*s.expression):ValueType::Unknown;
             if(s.kind==Statement::Kind::Let) {
                 bool exists=false;
@@ -149,6 +207,11 @@ void SemanticAnalyzer::analyze(const Program& program) {
     analyze_body(analyze_body,program.statements,main_scopes,false);
     for(const auto& entry:functions) {
         std::vector<Scope> local_scopes(1);
+        for(const auto& parameter:entry.second->parameters) {
+            if(local_scopes.back().contains(parameter.name))
+                diagnostics_.error("E3017","duplicate parameter '"+parameter.name+"'",parameter.span);
+            else local_scopes.back().emplace(parameter.name,ValueType::Unknown);
+        }
         const auto always_returns = [&](const auto& self,const std::vector<Statement>& body)->bool {
             for(const auto& s:body) {
                 if(s.kind==Statement::Kind::Return) return true;

@@ -12,7 +12,9 @@ void compile_expression(const Expression& e,std::vector<Instruction>& c,const st
   case Expression::Kind::Integer:c.push_back({Op::PushInt,{},e.integer_value});return;
   case Expression::Kind::Boolean:c.push_back({Op::PushBool,{},e.boolean_value?1:0});return;
   case Expression::Kind::Name:c.push_back({Op::Load,scope+e.string_value});return;
-  case Expression::Kind::Call:c.push_back({Op::Call,e.string_value});return;
+  case Expression::Kind::Call:
+   for(const auto& argument:e.arguments) { if(!argument)throw Error("incomplete call argument"); compile_expression(*argument,c,scope); }
+   c.push_back({Op::Call,e.string_value,static_cast<std::int64_t>(e.arguments.size())});return;
   case Expression::Kind::Length:if(!e.left)throw Error("incomplete len expression");compile_expression(*e.left,c,scope);c.push_back({Op::StringLength,{}});return;
   case Expression::Kind::Add:if(!e.left||!e.right)throw Error("incomplete addition expression");compile_expression(*e.left,c,scope);compile_expression(*e.right,c,scope);c.push_back({e.inferred_type==ValueType::Integer?Op::AddInt:(e.inferred_type==ValueType::String?Op::Concat:Op::AddDynamic),{}});return;
   case Expression::Kind::Equal:case Expression::Kind::Less:case Expression::Kind::Greater:
@@ -23,7 +25,7 @@ void compile_expression(const Expression& e,std::vector<Instruction>& c,const st
 }
 void compile_statements(const std::vector<Statement>& ss,std::vector<Instruction>& c,const std::string& scope){
  for(const auto& s:ss){
-  if(s.kind==Statement::Kind::Function)continue;
+  if(s.kind==Statement::Kind::Function||s.kind==Statement::Kind::Import)continue;
   if(!s.expression)throw Error("statement has no expression");
   if(s.kind==Statement::Kind::If){
    compile_expression(*s.expression,c,scope);const auto jf=c.size();c.push_back({Op::JumpIfFalse,{},0});
@@ -54,8 +56,10 @@ std::vector<Instruction> compile_program(const Program& p){
  const auto skip_functions=c.size();c.push_back({Op::Jump,{},0});
  for(const auto& s:p.statements){
   if(s.kind!=Statement::Kind::Function)continue;
-  c.push_back({Op::Function,s.name});
+  c.push_back({Op::Function,s.name,static_cast<std::int64_t>(s.parameters.size())});
   const auto scope="$fn$"+s.name+"$";
+  for(auto it=s.parameters.rbegin();it!=s.parameters.rend();++it)
+   c.push_back({Op::Store,scope+it->name});
   compile_statements(s.function_body,c,scope);
   c.push_back({Op::PushInt,{},0});
   c.push_back({Op::Return,{}});

@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 namespace supy {
-inline constexpr std::uint16_t kVersion = 1;
+inline constexpr std::uint16_t kVersion = 2;
 inline constexpr std::uint32_t kMaxFileBytes = 64U * 1024U * 1024U;
 inline constexpr std::uint32_t kMaxStringBytes = 16U * 1024U * 1024U;
 inline constexpr std::uint32_t kMaxInstructions = 1U * 1024U * 1024U;

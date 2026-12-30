@@ -49,13 +49,33 @@ Program Parser::parse() {
                 node->span={source_.id(),span(current).begin,position_>current?span(position_-1).end:span(current).end};
                 node->left=std::move(arg); return node;
             }
-            if(kind(current+1)==TokenKind::LeftParen) {
+            if(kind(current+1)==TokenKind::LeftParen ||
+               (kind(current+1)==TokenKind::Dot && kind(current+2)==TokenKind::Identifier && kind(current+3)==TokenKind::LeftParen)) {
                 auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Call;
                 node->span=span(current); node->string_value=std::string(text(current));
-                advance(); advance();
+                advance();
+                if(kind(position_)==TokenKind::Dot) {
+                    advance(); node->string_value += "." + std::string(text(position_)); advance();
+                }
+                advance();
+                if(kind(position_)!=TokenKind::RightParen) {
+                    while(true) {
+                        auto argument=expression();
+                        if(argument) node->arguments.push_back(std::move(argument));
+                        if(kind(position_)==TokenKind::Comma) {
+                            advance();
+                            if(kind(position_)==TokenKind::RightParen || kind(position_)==TokenKind::Comma) {
+                                report("E2017","expected an argument after ','",span(position_)); break;
+                            }
+                            continue;
+                        }
+                        break;
+                    }
+                }
                 if(kind(position_)!=TokenKind::RightParen)
-                    report("E2013","functions currently accept no arguments",span(position_));
+                    report("E2018","expected ')' after function arguments",span(position_));
                 else advance();
+                node->span={source_.id(),span(current).begin,position_>current?span(position_-1).end:span(current).end};
                 return node;
             }
             auto node=std::make_unique<Expression>(); node->kind=Expression::Kind::Name;
@@ -83,13 +103,38 @@ Program Parser::parse() {
     std::function<bool(Statement&)> parse_statement;
     parse_statement = [&](Statement& s) -> bool {
         const auto begin=position_;
+        if(kind(position_)==TokenKind::Identifier && text(position_)=="use") {
+            advance(); s.kind=Statement::Kind::Import;
+            if(kind(position_)!=TokenKind::Identifier) { report("E2021","expected a module name after use",span(position_)); return false; }
+            s.name=std::string(text(position_)); advance();
+            if(kind(position_)!=TokenKind::Newline && kind(position_)!=TokenKind::EndOfFile && kind(position_)!=TokenKind::RightBrace)
+                report("E2022","unexpected token after module name",span(position_));
+            s.span={source_.id(),span(begin).begin,span(position_-1).end}; return true;
+        }
         if(kind(position_)==TokenKind::Identifier && text(position_)=="fn") {
             advance(); s.kind=Statement::Kind::Function;
             if(kind(position_)!=TokenKind::Identifier) { report("E2014","expected a function name",span(position_)); return false; }
             s.name=std::string(text(position_)); advance();
             if(kind(position_)!=TokenKind::LeftParen) report("E2015","expected '(' after function name",span(position_));
             else advance();
-            if(kind(position_)!=TokenKind::RightParen) report("E2013","functions currently accept no arguments",span(position_));
+            if(kind(position_)!=TokenKind::RightParen) {
+                while(true) {
+                    if(kind(position_)!=TokenKind::Identifier) {
+                        report("E2019","expected a parameter name",span(position_)); break;
+                    }
+                    s.parameters.push_back(Parameter{std::string(text(position_)),span(position_)});
+                    advance();
+                    if(kind(position_)==TokenKind::Comma) {
+                        advance();
+                        if(kind(position_)==TokenKind::RightParen || kind(position_)==TokenKind::Comma) {
+                            report("E2020","expected a parameter after ','",span(position_)); break;
+                        }
+                        continue;
+                    }
+                    break;
+                }
+            }
+            if(kind(position_)!=TokenKind::RightParen) report("E2018","expected ')' after function parameters",span(position_));
             else advance();
             skip_newlines();
             if(kind(position_)!=TokenKind::LeftBrace) report("E2016","expected '{' before function body",span(position_));

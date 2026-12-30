@@ -31,7 +31,23 @@ This milestone adds twenty small, dependency-light C++20 modules under `include/
 
 ## Integration status
 
-These modules are currently C++ APIs for future compiler/runtime bindings. They are **not yet exposed as `.supy` imports**, and SQL does not connect to a database. The language import system, native module registry, and database drivers are separate milestones.
+A first source-level import/native-binding milestone now exposes these functions:
+
+```supy
+use strings
+use math
+use numeric
+use encoding
+use validation
+
+say(strings.trim("  SUPY  "))
+say(math.gcd(48, 18))
+say(numeric.parse_i64("2048"))
+say(encoding.valid_utf8("SUPY"))
+say(validation.identifier("valid_name"))
+```
+
+The currently bound functions are `strings.trim`, `strings.replace_all`, `math.gcd`, `numeric.parse_i64`, `encoding.valid_utf8`, `validation.identifier`, `validation.ascii_digits`, `time.unix_millis`, and `hash.fnv1a64`. Imports are explicit and top-level. The other C++ library APIs remain C++-only until their own safe runtime bindings and tests are implemented. SQL still provides placeholders/identifier validation only; it does not connect to a database.
 
 ## Tests
 

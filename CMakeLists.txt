@@ -103,3 +103,29 @@ add_test(NAME supy_bytecode_property_tests COMMAND supy_bytecode_property_tests)
 add_executable(supy_stdlib_tests tests/stdlib.cpp)
 target_link_libraries(supy_stdlib_tests PRIVATE supy_foundation)
 add_test(NAME supy_stdlib_tests COMMAND supy_stdlib_tests)
+
+add_test(NAME supy_function_parameters_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/function-parameters/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/function-parameters-test
+    "-DEXPECTED=42
+10
+17
+5
+5
+9
+"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)
+
+add_test(NAME supy_stdlib_imports_example COMMAND ${CMAKE_COMMAND}
+    -DSUPYC=$<TARGET_FILE:supyc>
+    -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR}/examples/stdlib-imports/main.supy
+    -DWORK=${CMAKE_CURRENT_BINARY_DIR}/stdlib-imports-test
+    "-DEXPECTED=SUPY
+supy lang
+6
+2048
+true
+true
+"
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/example-suite.cmake)

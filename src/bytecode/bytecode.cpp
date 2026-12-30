@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -34,7 +35,10 @@ std::vector<std::uint8_t> encode(const std::vector<Instruction>& code){
  for(const auto& x:code){
   b.push_back(static_cast<std::uint8_t>(x.op));
   switch(x.op){
-   case Op::PushString:case Op::Load:case Op::Store:case Op::Function:case Op::Call:write_string(b,x.text);break;
+   case Op::PushString:case Op::Load:case Op::Store:write_string(b,x.text);break;
+   case Op::Function:case Op::Call:
+    if(x.number<0||static_cast<std::uint64_t>(x.number)>UINT32_MAX)throw Error("invalid function arity");
+    write_string(b,x.text);write_u32(b,static_cast<std::uint32_t>(x.number));break;
    case Op::PushInt:write_u64(b,static_cast<std::uint64_t>(x.number));break;
    case Op::Jump:case Op::JumpIfFalse:
     if(x.number<0||static_cast<std::uint64_t>(x.number)>=code.size())throw Error("invalid jump target");
@@ -55,7 +59,8 @@ std::vector<Instruction> decode(const std::vector<std::uint8_t>& b){
  for(std::uint32_t i=0;i<count;++i){
   Instruction x{static_cast<Op>(r.byte()),{}};
   switch(x.op){
-   case Op::PushString:case Op::Load:case Op::Store:case Op::Function:case Op::Call:x.text=r.text();break;
+   case Op::PushString:case Op::Load:case Op::Store:x.text=r.text();break;
+   case Op::Function:case Op::Call:x.text=r.text();x.number=static_cast<std::int64_t>(r.dword());break;
    case Op::PushInt:x.number=std::bit_cast<std::int64_t>(r.qword());break;
    case Op::Jump:case Op::JumpIfFalse:x.number=static_cast<std::int64_t>(r.dword());break;
    case Op::PushBool:{const auto v=r.byte();if(v>1)throw Error("invalid boolean operand");x.number=v;break;}
@@ -67,12 +72,36 @@ std::vector<Instruction> decode(const std::vector<std::uint8_t>& b){
  for(std::size_t i=0;i+1<code.size();++i)if(code[i].op==Op::Halt)throw Error("HALT is only valid as the final instruction");
  for(const auto& x:code)if(is_jump(x.op)&&(x.number<0||static_cast<std::uint64_t>(x.number)>=code.size()))throw Error("invalid jump target");
  std::unordered_set<std::string> function_names;
+ std::unordered_map<std::string,std::uint32_t> function_arities;
  for(std::size_t i=0;i<code.size();++i)if(code[i].op==Op::Function) {
-  if(code[i].text.empty()||i+1>=code.size()||!function_names.insert(code[i].text).second)
+  if(code[i].text.empty()||i+1>=code.size()||code[i].number<0||
+    static_cast<std::uint64_t>(code[i].number)>UINT32_MAX||!function_names.insert(code[i].text).second)
    throw Error("invalid or duplicate function marker");
+  const auto arity=static_cast<std::size_t>(code[i].number);
+  if(arity>code.size()-i-1) throw Error("truncated function parameter binding prologue");
+  for(std::size_t parameter=1;parameter<=arity;++parameter) {
+   if(code[i+parameter].op!=Op::Store||code[i+parameter].text.empty())
+    throw Error("invalid function parameter binding prologue");
+  }
+  function_arities.emplace(code[i].text,static_cast<std::uint32_t>(code[i].number));
  }
- for(const auto& x:code)if(x.op==Op::Call&&!function_names.contains(x.text))
-  throw Error("call references an undefined function");
+ const std::unordered_map<std::string,std::uint32_t> native_arities={
+  {"strings.trim",1},{"strings.replace_all",3},{"math.gcd",2},{"numeric.parse_i64",1},
+  {"encoding.valid_utf8",1},{"validation.identifier",1},{"validation.ascii_digits",1},
+  {"time.unix_millis",0},{"hash.fnv1a64",1}
+ };
+ for(const auto& x:code)if(x.op==Op::Call) {
+  const auto target=function_arities.find(x.text);
+  if(target!=function_arities.end()) {
+   if(x.number<0||static_cast<std::uint64_t>(x.number)!=target->second)
+    throw Error("call argument count does not match function arity");
+   continue;
+  }
+  const auto native=native_arities.find(x.text);
+  if(native==native_arities.end()) throw Error("call references an undefined function");
+  if(x.number<0||static_cast<std::uint64_t>(x.number)!=native->second)
+   throw Error("native call argument count does not match function arity");
+ }
  return code;
 }
 }
