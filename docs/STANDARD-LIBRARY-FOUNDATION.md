@@ -1,6 +1,6 @@
 # SUPY C++ Standard-Library Foundation
 
-This milestone adds twenty-three small, dependency-light C++20 modules under `include/supy/stdlib/`. Include the complete set with:
+This milestone adds thirty small, dependency-light C++20 modules under `include/supy/stdlib/`. Include the complete set with:
 
 ```cpp
 #include "supy/stdlib.hpp"
@@ -31,6 +31,13 @@ This milestone adds twenty-three small, dependency-light C++20 modules under `in
 | html | escape, element | Escapes text content and emits basic non-raw-text elements; not an arbitrary-markup sanitizer. |
 | css | valid_property, safe_value, declaration | Deliberately narrow CSS declaration helper; not a full CSS parser or sanitizer. |
 | javascript | string_literal, const_string | Encodes JS string literals and validates basic constant binding names; does not parse JavaScript. |
+| url | encode_component, decode_component | Percent-encodes/decodes components; does not validate URL schemes or hosts. |
+| color | from_hex, Rgba | Parses #RRGGBB and #RRGGBBAA values. |
+| units | temperature, distance, angle conversions | Checked for non-finite input; returns optional values. |
+| algorithms | sorted_copy, sorted_unique, count_if | Generic range helpers that return copies where applicable. |
+| matrix | Matrix, multiply, determinant | Fixed-size matrix basics; bounds-checked indexing. |
+| ini | parse, get | Small INI subset; duplicate keys and malformed lines are rejected. |
+| cli | parse, Arguments | Parses positional values and --key value / --key=value options. |
 
 ## Integration status
 
