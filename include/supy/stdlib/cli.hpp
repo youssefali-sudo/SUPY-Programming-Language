@@ -3,6 +3,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include <utility>
 namespace supy::stdlib::cli {
 struct Arguments { std::vector<std::string> positional; std::map<std::string,std::string> options; };
 inline bool parse(const std::vector<std::string>& args,Arguments& output) {
